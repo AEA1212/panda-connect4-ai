@@ -5,7 +5,7 @@ class Position:
     WIDTH = 7
     HEIGHT = 6
 
-    MAX_SCORE = (WIDTH * HEIGHT + 1) // 2 - 3
+    MAX_SCORE = (WIDTH * HEIGHT + 1) // 2 - 3 # (18 is the highest score, at least 4 disc needed to win)
     MIN_SCORE = - MAX_SCORE
 
     def __init__(self):
@@ -75,6 +75,9 @@ class Position:
 
             self.play(col)
         return len(seq)
+
+    def get_stones_left(self):
+        return (self.WIDTH * self.HEIGHT + 1 - self.get_num_moves()) // 2
 
     def __str__(self) -> str:
         symbols = {0: ".", 1: "X", 2: "O"}
