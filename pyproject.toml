@@ -24,7 +24,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 # the shared code, importable from anywhere as `from utils import ...`
-packages = ["utils"]
+packages = ["utils", "perception"]
 
 [tool.uv]
 # installed editable into .venv by `uv sync`: edits in utils/ apply without reinstalling
