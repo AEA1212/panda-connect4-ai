@@ -5,6 +5,7 @@ from pathlib import Path
 from solver.connect4 import Position
 from solver.negamax import negamax
 from solver.negamax_alpha_beta import negamax_alpha_beta
+from solver.negamax_alpha_beta_order import negamax_alpha_beta_order
 
 HERE = Path(__file__).parent
 DATASET = HERE / "dataset"
@@ -20,7 +21,7 @@ Test_L1_R3 = DATASET / "Test_L1_R3"  # begin-hard
 Test_All = [Test_L3_R1, Test_L2_R1, Test_L2_R2, Test_L1_R1, Test_L1_R2, Test_L1_R3]
 
 Benchmark_Files = [Test_L3_R1]
-Benchmark_Methods = [negamax, negamax_alpha_beta]
+Benchmark_Methods = [negamax, negamax_alpha_beta, negamax_alpha_beta_order]
 Max_Positions = None  # None for all
 Timeout = 10  # seconds per position, None for no limit
 
