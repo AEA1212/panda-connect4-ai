@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="2.4" markerHeight="2.4" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0,1.5 L10,5 L0,8.5 z" fill="#111"/></marker>
+<pattern id="hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<line x1="0" y1="0" x2="0" y2="1.4" stroke="#333" stroke-width="0.16"/></pattern>
+</defs>
+<style>
+@page{size:420mm 297mm;margin:0}
+.vis{fill:none;stroke:#111;stroke-width:0.3;stroke-linecap:round}
+.hid{fill:none;stroke:#666;stroke-width:0.15;stroke-dasharray:1.0 0.7}
+.sec{fill:url(#hatch);stroke:#111;stroke-width:0.3}
+.secb{fill:#dfe7fb;stroke:#111;stroke-width:0.3}
+.disc{fill:#f7d9d9;stroke:#a01010;stroke-width:0.25}
+.disc2{fill:none;stroke:#a01010;stroke-width:0.25;stroke-dasharray:1.2 0.6}
+.marker{fill:#222;stroke:none}
+.mid{font-family:'DejaVu Sans',Arial,sans-serif;fill:#fff;font-weight:bold}
+.center{fill:none;stroke:#555;stroke-width:0.13;stroke-dasharray:3 0.8 0.5 0.8}
+.cut{fill:none;stroke:#111;stroke-width:0.25;stroke-dasharray:4 1 0.6 1}
+.thin{fill:none;stroke:#111;stroke-width:0.12}
+.dim{fill:none;stroke:#111;stroke-width:0.14;marker-start:url(#arr);marker-end:url(#arr)}
+.lead{fill:none;stroke:#111;stroke-width:0.14;marker-start:url(#arr)}
+.frame{fill:none;stroke:#111;stroke-width:0.6}
+.txt{font-family:'DejaVu Sans',Arial,sans-serif;fill:#111}
+.title{font-family:'DejaVu Sans',Arial,sans-serif;fill:#111;font-weight:bold}
+.par{font-family:'DejaVu Sans Mono','DejaVu Sans',monospace;fill:#0b4fa8;font-weight:bold}
+.axx{stroke:#d01c1c;stroke-width:0.4;marker-end:url(#arr)} .axxt{font-family:'DejaVu Sans',sans-serif;fill:#d01c1c;font-weight:bold}
+.axy{stroke:#13902b;stroke-width:0.4;marker-end:url(#arr)} .axyt{font-family:'DejaVu Sans',sans-serif;fill:#13902b;font-weight:bold}
+.axz{stroke:#1c4fd0;stroke-width:0.4;marker-end:url(#arr)} .axzt{font-family:'DejaVu Sans',sans-serif;fill:#1c4fd0;font-weight:bold}
+.org{fill:#111;stroke:none}
+.stk{stroke:#111;stroke-width:0.9}
+.axy0{fill:none;stroke:#13902b;stroke-width:0.18;stroke-dasharray:3 0.8 0.5 0.8}
+.axz0{fill:none;stroke:#1c4fd0;stroke-width:0.18;stroke-dasharray:3 0.8 0.5 0.8}
+</style>
+<rect x="0" y="0" width="420" height="297" fill="white"/>
+<rect x="10.000" y="10.000" width="400.000" height="277.000" class="frame"/>
+<rect x="290.000" y="262.000" width="120.000" height="25.000" class="vis"/>
+<line x1="290.000" y1="271.000" x2="410.000" y2="271.000" class="thin"/>
+<line x1="290.000" y1="279.000" x2="410.000" y2="279.000" class="thin"/>
+<line x1="360.000" y1="271.000" x2="360.000" y2="287.000" class="thin"/>
+<text x="292.000" y="268.300" font-size="4.0" text-anchor="start" class="title">TOWER</text>
+<text x="292.000" y="276.200" font-size="2.6" text-anchor="start" class="txt">Tower.stl · print 2× (left + right, identical)</text>
+<text x="362.000" y="276.200" font-size="2.6" text-anchor="start" class="txt">sheet 3 / 4</text>
+<text x="292.000" y="284.300" font-size="2.4" text-anchor="start" class="txt">units mm · scale 1:2 (details as noted)</text>
+<text x="362.000" y="284.300" font-size="2.4" text-anchor="start" class="txt">3rd angle · 2026-12-07</text>
+<path d="M61.75,242.40 L61.75,242.00 L61.75,242.40 L82.25,242.40 L61.75,242.40 L61.75,242.00 L61.75,242.40 L82.25,242.40 L61.75,242.40 M80.90,239.50 L80.93,239.50 L80.90,239.50 L80.90,142.00 L80.90,239.50 L80.93,239.50 L80.90,239.50 M80.93,239.50 L80.93,142.00 L80.93,239.50 L81.00,239.50 L80.93,239.50 L80.93,142.00 L80.93,239.50 L81.00,239.50 L80.93,239.50 M81.00,239.50 L81.00,142.00 L81.00,239.50 L81.10,239.50 L81.00,239.50 L81.00,142.00 L81.00,239.50 L81.10,239.50 L81.00,239.50 M81.10,239.50 L83.80,239.50 L81.10,239.50 L83.80,239.50 L81.10,239.50 M82.25,242.40 L82.25,242.00 L82.25,242.40 L82.25,242.00 L82.25,242.40 M83.80,239.50 L83.90,239.50 L83.80,239.50 L83.90,239.50 L83.80,239.50" class="hid"/>
+<path d="M57.00,248.00 L57.00,242.00 L87.00,242.00 L87.00,248.00 L57.00,248.00 M59.38,241.93 L59.55,241.83 L59.38,241.93 M59.55,241.83 L59.72,241.70 L59.79,241.61 L59.86,241.50 L59.92,241.40 L59.96,241.28 L59.99,241.14 L60.00,241.00 L60.00,142.00 L61.75,142.00 L61.75,162.50 L82.25,162.50 L82.25,142.00 L61.90,142.00 M82.25,142.00 L84.00,142.00 L84.00,241.00 L84.01,241.14 L84.04,241.28 L84.08,241.40 L84.14,241.50 L84.21,241.61 L84.28,241.70 L84.45,241.83 L84.62,241.93 L84.81,241.98 M87.15,248.00 L145.50,248.00 L145.50,245.50 L87.15,245.50" class="vis"/>
+<line x1="54.000" y1="248.000" x2="148.500" y2="248.000" class="thin"/>
+<line x1="72.000" y1="250.500" x2="72.000" y2="139.500" class="center"/>
+<text x="99.500" y="272.000" font-size="3.4" text-anchor="middle" class="title">FRONT VIEW</text>
+<line x1="57.000" y1="248.800" x2="57.000" y2="262.500" class="thin"/>
+<line x1="145.500" y1="248.800" x2="145.500" y2="262.500" class="thin"/>
+<line x1="57.000" y1="261.000" x2="145.500" y2="261.000" class="dim"/>
+<text x="101.250" y="264.400" font-size="2.6" text-anchor="middle" class="txt">177</text>
+<line x1="57.000" y1="248.800" x2="57.000" y2="255.500" class="thin"/>
+<line x1="87.000" y1="248.800" x2="87.000" y2="255.500" class="thin"/>
+<line x1="57.000" y1="254.000" x2="87.000" y2="254.000" class="dim"/>
+<text x="72.000" y="257.400" font-size="2.6" text-anchor="middle" class="txt">60</text>
+<line x1="60.000" y1="141.200" x2="60.000" y2="136.500" class="thin"/>
+<line x1="84.000" y1="141.200" x2="84.000" y2="136.500" class="thin"/>
+<line x1="60.000" y1="138.000" x2="84.000" y2="138.000" class="dim"/>
+<text x="72.000" y="137.000" font-size="2.6" text-anchor="middle" class="txt">48</text>
+<line x1="61.750" y1="141.200" x2="61.750" y2="130.500" class="thin"/>
+<line x1="82.250" y1="141.200" x2="82.250" y2="130.500" class="thin"/>
+<line x1="61.750" y1="132.000" x2="82.250" y2="132.000" class="dim"/>
+<text x="72.000" y="131.000" font-size="2.6" text-anchor="middle" class="txt">recess 41</text>
+<line x1="56.200" y1="248.000" x2="49.500" y2="248.000" class="thin"/>
+<line x1="56.200" y1="142.000" x2="49.500" y2="142.000" class="thin"/>
+<line x1="51.000" y1="248.000" x2="51.000" y2="142.000" class="dim"/>
+<text x="50.000" y="195.000" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 50.000 195.000)">212</text>
+<line x1="60.950" y1="162.500" x2="42.500" y2="162.500" class="thin"/>
+<line x1="60.950" y1="142.000" x2="42.500" y2="142.000" class="thin"/>
+<line x1="44.000" y1="162.500" x2="44.000" y2="142.000" class="dim"/>
+<text x="43.000" y="152.250" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 43.000 152.250)">41</text>
+<line x1="56.200" y1="248.000" x2="42.500" y2="248.000" class="thin"/>
+<line x1="56.200" y1="242.000" x2="42.500" y2="242.000" class="thin"/>
+<line x1="44.000" y1="248.000" x2="44.000" y2="242.000" class="dim"/>
+<text x="43.000" y="245.000" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 43.000 245.000)">12</text>
+<line x1="84.800" y1="248.000" x2="97.500" y2="248.000" class="thin"/>
+<line x1="84.800" y1="239.500" x2="97.500" y2="239.500" class="thin"/>
+<line x1="96.000" y1="248.000" x2="96.000" y2="239.500" class="dim"/>
+<text x="99.200" y="243.750" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 99.200 243.750)">17</text>
+<line x1="146.300" y1="248.000" x2="151.000" y2="248.000" class="thin"/>
+<line x1="146.300" y1="245.500" x2="151.000" y2="245.500" class="thin"/>
+<line x1="149.500" y1="248.000" x2="149.500" y2="245.500" class="dim"/>
+<text x="152.700" y="246.750" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 152.700 246.750)">5</text>
+<line x1="82.500" y1="183.000" x2="91.000" y2="168.000" class="lead"/>
+<line x1="91.000" y1="168.000" x2="123.000" y2="168.000" class="thin"/>
+<text x="92.000" y="167.000" font-size="2.5" text-anchor="start" class="txt">E-groove (hidden), see C–C</text>
+<line x1="84.600" y1="241.400" x2="99.000" y2="225.500" class="lead"/>
+<line x1="99.000" y1="225.500" x2="106.000" y2="225.500" class="thin"/>
+<text x="100.000" y="224.500" font-size="2.5" text-anchor="start" class="txt">R2</text>
+<line x1="57.000" y1="213.000" x2="87.000" y2="213.000" class="cut"/>
+<text x="56.500" y="214.000" font-size="3.2" text-anchor="end" class="title">C</text>
+<text x="88.000" y="214.000" font-size="3.2" text-anchor="start" class="title">C</text>
+<path d="M57.00,119.50 L57.00,44.50 L87.00,44.50 L87.00,119.50 L57.00,119.50 M59.38,87.02 L59.55,86.85 L59.72,86.68 L59.79,86.61 L59.86,86.54 L59.92,86.48 L59.96,86.44 M59.38,76.98 L59.55,77.15 L59.72,77.32 L59.79,77.39 L59.86,77.46 L59.92,77.52 L59.96,77.56 M61.90,86.40 L82.25,86.40 L82.25,86.00 L61.75,86.00 L61.75,86.40 L60.00,86.40 L60.00,77.60 L61.75,77.60 L61.75,78.00 L82.25,78.00 L82.25,77.60 L61.90,77.60 M61.75,116.90 L61.75,96.40 L82.25,96.40 L82.25,116.90 L61.75,116.90 M61.75,67.60 L61.75,47.10 L82.25,47.10 L82.25,67.60 L61.75,67.60 M83.90,85.13 L83.97,85.20 L83.90,85.13 L83.80,85.10 L81.10,85.10 L81.00,85.07 L80.93,85.00 L80.90,84.90 L80.90,83.10 L80.93,83.00 L81.00,82.93 L81.10,82.90 L83.80,82.90 L83.90,82.87 L83.97,82.80 L83.90,82.87 M83.90,81.13 L83.97,81.20 L83.90,81.13 L83.80,81.10 L81.10,81.10 L81.00,81.07 L80.93,81.00 L80.90,80.90 L80.90,79.10 L80.93,79.00 L81.00,78.93 L81.10,78.90 L83.80,78.90 L83.90,78.87 L83.97,78.80 L83.90,78.87 M82.25,86.40 L84.00,86.40 L84.00,85.30 L83.97,85.20 L84.00,85.30 M82.25,77.60 L84.00,77.60 L84.00,81.15 M83.97,82.80 L84.00,82.70 L83.97,82.80 M83.97,81.20 L84.00,81.30 L83.97,81.20 M83.97,78.80 L84.00,78.70 L83.97,78.80 M84.00,85.15 L84.00,81.30 M84.08,86.48 L84.14,86.54 L84.21,86.61 L84.28,86.68 L84.45,86.85 L84.62,87.02 M84.08,77.52 L84.14,77.46 L84.21,77.39 L84.28,77.32 L84.45,77.15 L84.62,76.98 M87.15,85.00 L145.50,85.00 L145.50,79.00 L87.15,79.00" class="vis"/>
+<text x="99.500" y="30.000" font-size="3.4" text-anchor="middle" class="title">TOP VIEW</text>
+<line x1="54.000" y1="82.000" x2="148.500" y2="82.000" class="center"/>
+<line x1="56.200" y1="119.500" x2="49.500" y2="119.500" class="thin"/>
+<line x1="56.200" y1="44.500" x2="49.500" y2="44.500" class="thin"/>
+<line x1="51.000" y1="119.500" x2="51.000" y2="44.500" class="dim"/>
+<text x="50.000" y="82.000" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 50.000 82.000)">150</text>
+<line x1="83.050" y1="67.600" x2="93.500" y2="67.600" class="thin"/>
+<line x1="83.050" y1="47.100" x2="93.500" y2="47.100" class="thin"/>
+<line x1="92.000" y1="67.600" x2="92.000" y2="47.100" class="dim"/>
+<text x="95.200" y="57.350" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 95.200 57.350)">41</text>
+<line x1="87.800" y1="82.000" x2="93.500" y2="82.000" class="thin"/>
+<line x1="87.800" y1="67.600" x2="93.500" y2="67.600" class="thin"/>
+<line x1="92.000" y1="82.000" x2="92.000" y2="67.600" class="dim"/>
+<text x="95.200" y="74.800" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 95.200 74.800)">28.8</text>
+<line x1="61.750" y1="46.300" x2="61.750" y2="39.000" class="thin"/>
+<line x1="82.250" y1="46.300" x2="82.250" y2="39.000" class="thin"/>
+<line x1="61.750" y1="40.500" x2="82.250" y2="40.500" class="dim"/>
+<text x="72.000" y="39.500" font-size="2.6" text-anchor="middle" class="txt">41</text>
+<line x1="146.300" y1="85.000" x2="151.000" y2="85.000" class="thin"/>
+<line x1="146.300" y1="79.000" x2="151.000" y2="79.000" class="thin"/>
+<line x1="149.500" y1="85.000" x2="149.500" y2="79.000" class="dim"/>
+<text x="152.700" y="82.000" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 152.700 82.000)">12</text>
+<line x1="87.000" y1="85.800" x2="87.000" y2="93.500" class="thin"/>
+<line x1="145.500" y1="85.800" x2="145.500" y2="93.500" class="thin"/>
+<line x1="87.000" y1="92.000" x2="145.500" y2="92.000" class="dim"/>
+<text x="116.250" y="95.400" font-size="2.6" text-anchor="middle" class="txt">117</text>
+<text x="72.000" y="124.000" font-size="2.3" text-anchor="middle" class="txt">▼ front</text>
+<text x="72.000" y="107.650" font-size="2.0" text-anchor="middle" class="txt">□41×0.8</text>
+<path d="M170.10,242.40 L170.10,242.00 L170.10,242.40 L190.60,242.40 L190.60,242.00 L190.60,242.40 L170.10,242.40 M200.60,162.50 L201.00,162.50 L201.00,142.00 L201.00,162.50 L200.60,162.50 M209.00,162.50 L209.00,142.00 L209.00,162.50 L209.40,162.50 L209.00,162.50 M219.40,242.40 L219.40,242.00 L219.40,242.40 L239.90,242.40 L239.90,242.00 L239.90,242.40 L219.40,242.40" class="hid"/>
+<path d="M200.15,241.83 L199.98,241.93 L200.15,241.83 L200.32,241.70 L200.39,241.61 L200.46,241.50 L200.52,241.40 L200.56,241.28 L200.59,241.14 L200.60,241.00 L200.60,142.00 L201.70,142.00 L201.80,142.00 L201.87,142.00 L201.90,142.00 L201.90,239.35 M209.85,241.83 L210.02,241.93 L209.85,241.83 L209.68,241.70 L209.61,241.61 L209.54,241.50 L209.48,241.40 L209.44,241.28 L209.41,241.14 L209.40,241.00 L209.40,142.00 L208.30,142.00 L208.20,142.00 L208.13,142.00 L208.10,142.00 L208.10,239.35 M202.00,239.35 L202.00,142.00 L202.10,142.00 L203.90,142.00 L204.00,142.00 L204.00,239.35 M206.00,239.35 L206.00,142.00 L206.10,142.00 L207.90,142.00 L208.00,142.00 L208.00,239.35 M202.00,142.00 L201.93,142.00 M204.00,142.00 L204.07,142.00 M206.00,142.00 L205.93,142.00 M208.00,142.00 L208.07,142.00 M204.10,239.35 L204.10,142.00 L204.13,142.00 L204.13,239.50 L204.20,239.50 L204.20,142.00 L204.13,142.00 M205.90,239.35 L205.90,142.00 L205.87,142.00 L205.87,239.50 L205.80,239.50 L205.80,142.00 L205.87,142.00 M201.80,142.00 L201.80,239.50 L201.87,239.50 L201.87,142.00 M208.20,142.00 L208.20,239.50 L208.13,239.50 L208.13,142.00 M201.80,239.50 L201.70,239.50 L204.30,239.50 L204.20,239.50 M204.20,142.00 L204.30,142.00 L205.70,142.00 L205.80,142.00 M205.80,239.50 L205.70,239.50 L208.30,239.50 L208.20,239.50 M200.56,241.28 L200.52,241.40 M209.44,241.28 L209.48,241.40 M200.39,241.61 L200.32,241.70 M209.61,241.61 L209.68,241.70 M199.98,241.93 L199.79,241.98 M210.02,241.93 L210.21,241.98 M202.00,248.00 L208.00,248.00 L208.00,245.50 L202.00,245.50 L202.00,248.00 L167.50,248.00 L167.50,242.00 L242.50,242.00 L242.50,248.00 L208.15,248.00" class="vis"/>
+<line x1="165.000" y1="248.000" x2="245.000" y2="248.000" class="thin"/>
+<line x1="205.000" y1="250.500" x2="205.000" y2="139.500" class="center"/>
+<text x="205.000" y="272.000" font-size="3.4" text-anchor="middle" class="title">RIGHT VIEW (groove face)</text>
+<line x1="167.500" y1="248.800" x2="167.500" y2="255.500" class="thin"/>
+<line x1="242.500" y1="248.800" x2="242.500" y2="255.500" class="thin"/>
+<line x1="167.500" y1="254.000" x2="242.500" y2="254.000" class="dim"/>
+<text x="205.000" y="257.400" font-size="2.6" text-anchor="middle" class="txt">150</text>
+<line x1="200.600" y1="141.200" x2="200.600" y2="136.500" class="thin"/>
+<line x1="209.400" y1="141.200" x2="209.400" y2="136.500" class="thin"/>
+<line x1="200.600" y1="138.000" x2="209.400" y2="138.000" class="dim"/>
+<text x="205.000" y="137.000" font-size="2.6" text-anchor="middle" class="txt">17.6</text>
+<text x="167.500" y="239.000" font-size="2.3" text-anchor="start" class="txt">front</text>
+<path d="M379.600,53.400 L384.003,53.400 L395.800,53.400 L395.963,53.356 L396.400,53.239 L396.519,53.120 L396.839,52.800 L396.883,52.637 L397.000,52.200 L397.000,47.467 L397.000,45.600 L394.030,45.600 L393.255,45.600 L300.618,45.600 L256.745,45.600 L255.970,45.600 L253.000,45.600 L253.000,83.467 L253.000,98.400 L255.970,98.400 L256.745,98.400 L349.382,98.400 L393.255,98.400 L394.030,98.400 L397.000,98.400 L397.000,96.533 L397.000,91.800 L396.956,91.637 L396.839,91.200 L396.720,91.081 L396.400,90.761 L396.237,90.717 L395.800,90.600 L384.003,90.600 L379.600,90.600 L379.163,90.483 L379.000,90.439 L378.680,90.119 L378.561,90.000 L378.444,89.563 L378.400,89.400 L378.400,86.465 L378.400,78.600 L378.517,78.163 L378.561,78.000 L378.881,77.680 L379.000,77.561 L379.437,77.444 L379.600,77.400 L391.397,77.400 L395.800,77.400 L395.963,77.356 L396.400,77.239 L396.519,77.120 L396.839,76.800 L396.883,76.637 L397.000,76.200 L397.000,70.083 L397.000,67.800 L396.956,67.637 L396.839,67.200 L396.720,67.081 L396.400,66.761 L396.237,66.717 L395.800,66.600 L391.397,66.600 L379.600,66.600 L379.163,66.483 L379.000,66.439 L378.680,66.119 L378.561,66.000 L378.444,65.563 L378.400,65.400 L378.400,62.465 L378.400,54.600 L378.517,54.163 L378.561,54.000 L378.881,53.680 L379.000,53.561 L379.437,53.444 L379.600,53.400 Z" class="secb" fill-rule="nonzero"/>
+<line x1="249.000" y1="72.000" x2="401.000" y2="72.000" class="center"/>
+<text x="325.000" y="27.000" font-size="3.2" text-anchor="middle" class="title">SECTION C–C  (3:1)</text>
+<text x="325.000" y="31.000" font-size="2.2" text-anchor="middle" class="txt">post with the E-groove for the grid tongue</text>
+<line x1="253.000" y1="44.800" x2="253.000" y2="39.100" class="thin"/>
+<line x1="397.000" y1="44.800" x2="397.000" y2="39.100" class="thin"/>
+<line x1="253.000" y1="40.600" x2="397.000" y2="40.600" class="dim"/>
+<text x="325.000" y="39.600" font-size="2.6" text-anchor="middle" class="txt">48</text>
+<line x1="378.400" y1="91.400" x2="378.400" y2="105.900" class="thin"/>
+<line x1="397.000" y1="91.400" x2="397.000" y2="105.900" class="thin"/>
+<line x1="378.400" y1="104.400" x2="397.000" y2="104.400" class="dim"/>
+<text x="387.700" y="107.800" font-size="2.6" text-anchor="middle" class="txt">6.2</text>
+<line x1="252.200" y1="45.600" x2="246.500" y2="45.600" class="thin"/>
+<line x1="252.200" y1="98.400" x2="246.500" y2="98.400" class="thin"/>
+<line x1="248.000" y1="45.600" x2="248.000" y2="98.400" class="dim"/>
+<text x="247.000" y="72.000" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 247.000 72.000)">17.6</text>
+<line x1="397.800" y1="53.400" x2="403.500" y2="53.400" class="thin"/>
+<line x1="397.800" y1="66.600" x2="403.500" y2="66.600" class="thin"/>
+<line x1="402.000" y1="53.400" x2="402.000" y2="66.600" class="dim"/>
+<text x="405.200" y="60.000" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 405.200 60.000)">4.4</text>
+<line x1="397.800" y1="66.600" x2="403.500" y2="66.600" class="thin"/>
+<line x1="397.800" y1="77.400" x2="403.500" y2="77.400" class="thin"/>
+<line x1="402.000" y1="66.600" x2="402.000" y2="77.400" class="dim"/>
+<text x="405.200" y="72.000" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 405.200 72.000)">3.6</text>
+<line x1="397.800" y1="77.400" x2="403.500" y2="77.400" class="thin"/>
+<line x1="397.800" y1="90.600" x2="403.500" y2="90.600" class="thin"/>
+<line x1="402.000" y1="77.400" x2="402.000" y2="90.600" class="dim"/>
+<text x="405.200" y="84.000" font-size="2.6" text-anchor="middle" class="txt" transform="rotate(-90 405.200 84.000)">4.4</text>
+<text x="325.000" y="114.400" font-size="2.2" text-anchor="middle" class="txt">grid prongs 4 wide → 0.2 play per side; groove floor z 17</text>
+<text x="270.000" y="138.200" font-size="2.8" text-anchor="start" class="title">FEATURES</text>
+<rect x="270.000" y="140.000" width="110.000" height="29.400" class="vis"/>
+<line x1="270.000" y1="144.200" x2="380.000" y2="144.200" class="thin"/>
+<text x="271.200" y="143.000" font-size="2.1" text-anchor="start" class="title">feature</text>
+<text x="291.200" y="143.000" font-size="2.1" text-anchor="start" class="title">size</text>
+<text x="331.200" y="143.000" font-size="2.1" text-anchor="start" class="title">note</text>
+<line x1="270.000" y1="148.400" x2="380.000" y2="148.400" class="thin"/>
+<text x="271.200" y="147.200" font-size="2.1" text-anchor="start" class="txt">foot</text>
+<text x="291.200" y="147.200" font-size="2.1" text-anchor="start" class="txt">60×150×12</text>
+<text x="331.200" y="147.200" font-size="2.1" text-anchor="start" class="txt">2 marker recesses on top</text>
+<line x1="270.000" y1="152.600" x2="380.000" y2="152.600" class="thin"/>
+<text x="271.200" y="151.400" font-size="2.1" text-anchor="start" class="txt">post</text>
+<text x="291.200" y="151.400" font-size="2.1" text-anchor="start" class="txt">48×17.6, top z 212</text>
+<text x="331.200" y="151.400" font-size="2.1" text-anchor="start" class="txt">R2 to the foot</text>
+<line x1="270.000" y1="156.800" x2="380.000" y2="156.800" class="thin"/>
+<text x="271.200" y="155.600" font-size="2.1" text-anchor="start" class="txt">E-groove</text>
+<text x="291.200" y="155.600" font-size="2.1" text-anchor="start" class="txt">2× 4.4 wide, 6.2 deep</text>
+<text x="331.200" y="155.600" font-size="2.1" text-anchor="start" class="txt">z 17 … top (open)</text>
+<line x1="270.000" y1="161.000" x2="380.000" y2="161.000" class="thin"/>
+<text x="271.200" y="159.800" font-size="2.1" text-anchor="start" class="txt">post recess</text>
+<text x="291.200" y="159.800" font-size="2.1" text-anchor="start" class="txt">□41 × 0.8</text>
+<text x="331.200" y="159.800" font-size="2.1" text-anchor="start" class="txt">front + back, z 171 … top</text>
+<line x1="270.000" y1="165.200" x2="380.000" y2="165.200" class="thin"/>
+<text x="271.200" y="164.000" font-size="2.1" text-anchor="start" class="txt">foot recess</text>
+<text x="291.200" y="164.000" font-size="2.1" text-anchor="start" class="txt">□41 × 0.8</text>
+<text x="331.200" y="164.000" font-size="2.1" text-anchor="start" class="txt">|y| 28.8 … 69.8</text>
+<text x="271.200" y="168.200" font-size="2.1" text-anchor="start" class="txt">arm</text>
+<text x="291.200" y="168.200" font-size="2.1" text-anchor="start" class="txt">117×12×5</text>
+<text x="331.200" y="168.200" font-size="2.1" text-anchor="start" class="txt">butts the other tower at x = 0</text>
+<line x1="290.000" y1="140.000" x2="290.000" y2="169.400" class="thin"/>
+<line x1="330.000" y1="140.000" x2="330.000" y2="169.400" class="thin"/>
+<text x="270.000" y="178.000" font-size="2.2" text-anchor="start" class="txt">Origin: post centre on the table, groove facing +x.</text>
+<text x="270.000" y="182.000" font-size="2.2" text-anchor="start" class="par">In the board: TOWER_LEFT_X = 0, TOWER_RIGHT_X = 0.294 (board frame; right one turned 180°),</text>
+<text x="270.000" y="186.000" font-size="2.2" text-anchor="start" class="txt">the grid rests on the groove floors; the arms meet under the grid centre.</text>
+<text x="20.000" y="281.000" font-size="2.3" text-anchor="start" class="txt">Projected from Tower.stl: visible edges solid, hidden edges dashed; tangent edges of fillets omitted.</text>
+</svg>
