@@ -6,29 +6,29 @@ BOARD_FRAME = "board"
 HOLDER_FRAMES = {"red": "holder_red", "yellow": "holder_yellow"}
 
 # disc params
-DISC_D = 0.030         # diameter
-DISC_T = 0.008         # thickness
+DISC_D = 0.030  # diameter
+DISC_T = 0.008  # thickness
 DISC_MASS = 0.006
 
 # grid (grid frame = cell A0 (bottom-left))
 COLS = 7
 ROWS = 6
 
-GRID_W = 0.245         # width (x)
-GRID_D = 0.0176        # depth (y)
-GRID_H = 0.190         # height (z)
+GRID_W = 0.245  # width (x)
+GRID_D = 0.0176  # depth (y)
+GRID_H = 0.190  # height (z)
 
-SLOT_W = 0.0096        # disc channel width between the plates (y)
-HOLE_D = 0.026         # viewing holes in the plates
+SLOT_W = 0.0096  # disc channel width between the plates (y)
+HOLE_D = 0.026  # viewing holes in the plates
 
-COL_PITCH = 0.035      # x
-ROW_PITCH = 0.030      # z
+COL_PITCH = 0.035  # x
+ROW_PITCH = 0.030  # z
 
-GRID_TOP = 0.165       # top of the grid above the grid frame
+GRID_TOP = 0.165  # top of the grid above the grid frame
 
-COL_X0 = 0        # x of column 0
-COL_Y0 = 0        # y of the slot center
-ROW_Z0 = 0        # z of row 0
+COL_X0 = 0  # x of column 0
+COL_Y0 = 0  # y of the slot center
+ROW_Z0 = 0  # z of row 0
 
 GRID_OFFSET = [0.042, -0.0493, 0.0307]  # grid frame in the board frame
 
@@ -37,8 +37,8 @@ TOWER_LEFT_X = 0.0
 TOWER_RIGHT_X = 0.294
 
 # board ArUco (board frame = ArUco 0)
-ARUCO_SIZE = 0.040     # sticker
-BOARD_ARUCO = {        # id: center in the board frame
+ARUCO_SIZE = 0.040  # sticker
+BOARD_ARUCO = {  # id: center in the board frame
     0: [0.0, 0.0, 0.0],
     1: [0.294, 0.0, 0.0],
     2: [0.294, -0.0986, 0.0],
@@ -50,18 +50,18 @@ BOARD_ARUCO = {        # id: center in the board frame
 GRID_ABOVE_TABLE = 0.042  # grid frame (cell A0 center) above the table top
 
 # holder ArUco (holder frame = ArUco 6 / 10)
-HOLDER_ARUCO = {       # id: center in the holder frame
+HOLDER_ARUCO = {  # id: center in the holder frame
     "red": {6: [0.0, 0.0, 0.0], 7: [0.36, 0.0, 0.0], 8: [0.36, -0.055, 0.0], 9: [0.0, -0.055, 0.0]},
     "yellow": {10: [0.0, 0.0, 0.0], 11: [0.36, 0.0, 0.0], 12: [0.36, -0.055, 0.0], 13: [0.0, -0.055, 0.0]},
 }
 
 # disc holder (holder frame), 2 rows x 11 discs
 DISCS_PER_ROW = 11
-DISC_PITCH = 0.030   # along holder x
-DISC_X0 = 0.030      # x of disc 0
-DISC_Y0 = -0.010     # y of row 0 (discs 0..10)
+DISC_PITCH = 0.030  # along holder x
+DISC_X0 = 0.030  # x of disc 0
+DISC_Y0 = -0.010  # y of row 0 (discs 0..10)
 DISC_ROW_PITCH = 0.035  # row 1 (discs 11..21) at y = DISC_Y0 - DISC_ROW_PITCH
-DISC_REST_Z = -0.0003   # seated disc center relative to the holder frame
+DISC_REST_Z = -0.0003  # seated disc center relative to the holder frame
 N_DISCS = 2 * DISCS_PER_ROW  # per color
 
 
