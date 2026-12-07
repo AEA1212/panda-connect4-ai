@@ -25,6 +25,7 @@ COL_PITCH = 0.035  # x
 ROW_PITCH = 0.030  # z
 
 GRID_TOP = 0.165  # top of the grid above the grid frame
+BOARD_TOP = 0.170  # top of the towers (highest point of the board) above the grid frame
 
 COL_X0 = 0  # x of column 0
 COL_Y0 = 0  # y of the slot center

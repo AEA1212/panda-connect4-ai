@@ -12,8 +12,8 @@ OPEN_WIDTH = 0.016        # opening between the pads next to other discs (holder
 
 GRASP_Z = 0.010           # gripper frame above the disc center: pads 5 mm above the holder top, 10 mm of disc held
 APPROACH = 0.06           # straight vertical approach height above a disc in the holder
-SAFE_HEIGHT = 0.06        # held disc bottom above the grid top while moving to a column (posts are 5 mm higher)
-DROP_CLEARANCE = 0.001    # disc bottom above the grid top when it is released
+SAFE_HEIGHT = 0.01        # held disc bottom above the board top (towers) while moving to a column
+INSERT_DEPTH = 0.002      # disc bottom below the grid top when it is released: the tip is in the slot
 
 
 def vertical_aligned_with_axis(komo, times, axis=(0, 1, 0), scale=1e1):
@@ -79,17 +79,17 @@ def goto_column(C, col, disc=None, info="column"):
     """Plan bringing the held disc to the opening of column col, the gripper vertical all the way.
 
     Returns (up, over, down), or None if not feasible:
-      up    straight up until the disc bottom is SAFE_HEIGHT above the grid top (clear of the posts)
+      up    straight up until the disc bottom is SAFE_HEIGHT above the board top (towers)
       over  at that height to above the column
-      down  straight down until the disc bottom is DROP_CLEARANCE above the grid top, the disc
-            centred on the slot of column col
+      down  straight down until the disc tip is INSERT_DEPTH into the slot of column col
     With disc (attached to the gripper in C, see close_gripper) the targets are on the disc itself
     and the disc is collision-checked; without it the disc is taken to be GRASP_Z below the gripper.
     """
     q0 = C.getJointState()
     frame, off = (disc, 0.0) if disc is not None else (GRIPPER, GRASP_Z)
-    above = bp.column_top(C, col, SAFE_HEIGHT + bp.DISC_D / 2) + [0, 0, off]   # disc centre above the column
-    drop = bp.column_top(C, col, DROP_CLEARANCE + bp.DISC_D / 2) + [0, 0, off]  # disc centre at the release
+    board_top = bp.BOARD_TOP - bp.GRID_TOP                                     # towers above the grid top
+    above = bp.column_top(C, col, board_top + SAFE_HEIGHT + bp.DISC_D / 2) + [0, 0, off]  # disc centre above the column
+    drop = bp.column_top(C, col, bp.DISC_D / 2 - INSERT_DEPTH) + [0, 0, off]            # disc centre at the release
     p_now = C.getFrame(frame).getPosition()
     paths = []
     for name, target, line in (("up", [p_now[0], p_now[1], above[2]], True), ("over", above, False), ("down", drop, True)):
