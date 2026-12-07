@@ -16,6 +16,9 @@ Edit panda_base (table): {
   franka: "172.16.0.1"
 }
 
+# BotOp finds the gripper of the single arm (ry._left) by the name l_gripper
+l_gripper(gripper): {}
+
 art0(table): { shape: quad, size: [.045, .045], aruco_id: 38 }
 art1(table): { shape: quad, size: [.045, .045], aruco_id: 44 }
 art2(table): { shape: quad, size: [.045, .045], aruco_id: 32 }
