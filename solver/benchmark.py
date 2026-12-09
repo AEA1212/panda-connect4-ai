@@ -2,7 +2,7 @@ import signal
 import time
 from pathlib import Path
 
-from solver.connect4 import Position
+from solver import connect4, connect4_bitboard
 from solver.negamax import negamax
 from solver.negamax_alpha_beta import negamax_alpha_beta
 from solver.negamax_alpha_beta_order import negamax_alpha_beta_order
@@ -22,6 +22,7 @@ Test_All = [Test_L3_R1, Test_L2_R1, Test_L2_R2, Test_L1_R1, Test_L1_R2, Test_L1_
 
 Benchmark_Files = [Test_L3_R1]
 Benchmark_Methods = [negamax, negamax_alpha_beta, negamax_alpha_beta_order]
+Benchmark_Impls = {"array": connect4.Position, "bitboard": connect4_bitboard.Position}  # Position classes to compare
 Max_Positions = None  # None for all
 Timeout = 10  # seconds per position, None for no limit
 
@@ -33,7 +34,7 @@ def _on_timeout(signum, frame):
 signal.signal(signal.SIGALRM, _on_timeout)
 
 
-def solve(method, pos: Position, timeout: int | None) -> int | None:
+def solve(method, pos, timeout: int | None) -> int | None:
     signal.alarm(timeout or 0)  # 0 = no alarm
     try:
         return method(pos)
@@ -55,55 +56,56 @@ def load(file: Path, limit: int | None = None) -> list[tuple[str, int]]:
     return positions
 
 
-# one csv and a summary file for each method
+# one csv and a summary file for each implementation and method
 def main(timeout: int | None = Timeout) -> None:
     RESULTS.mkdir(exist_ok=True)
-    for method in Benchmark_Methods:
-        log_time = time.strftime('%Y%m%d_%H%M%S')
-        result_out_path = RESULTS / f"benchmark_{method.__name__}_{log_time}.csv"
-        summary_out_path = RESULTS / f"benchmark_summary_{method.__name__}_{log_time}.txt"
+    for impl, Position in Benchmark_Impls.items():
+        for method in Benchmark_Methods:
+            log_time = time.strftime('%Y%m%d_%H%M%S')
+            result_out_path = RESULTS / f"benchmark_{impl}_{method.__name__}_{log_time}.csv"
+            summary_out_path = RESULTS / f"benchmark_summary_{impl}_{method.__name__}_{log_time}.txt"
 
-        with open(result_out_path, "w") as result_out, open(summary_out_path, "w") as summary_out:
-            result_out.write("method,file,position,expected,score,correct,time_s,visited,kpos_s\n")
+            with open(result_out_path, "w") as result_out, open(summary_out_path, "w") as summary_out:
+                result_out.write("impl,method,file,position,expected,score,correct,time_s,visited,kpos_s\n")
 
-            for file in Benchmark_Files:
-                positions = load(file, Max_Positions)
-                n_correct, n_timeout, total_time, total_visited = 0, 0, 0.0, 0
-                for seq, expected in positions:
-                    pos = Position()
-                    pos.sequence_encode(seq)
+                for file in Benchmark_Files:
+                    positions = load(file, Max_Positions)
+                    n_correct, n_timeout, total_time, total_visited = 0, 0, 0.0, 0
+                    for seq, expected in positions:
+                        pos = Position()
+                        pos.sequence_encode(seq)
 
-                    played_before = pos.num_played
-                    start = time.perf_counter()
-                    score = solve(method, pos, timeout)
-                    elapsed = time.perf_counter() - start
-                    visited = pos.num_played - played_before + 1  # +1 for the root position
-                    kpos_s = visited / elapsed / 1e3 if elapsed > 0 else float("nan")
+                        played_before = pos.num_played
+                        start = time.perf_counter()
+                        score = solve(method, pos, timeout)
+                        elapsed = time.perf_counter() - start
+                        visited = pos.num_played - played_before + 1  # +1 for the root position
+                        kpos_s = visited / elapsed / 1e3 if elapsed > 0 else float("nan")
 
-                    if score is None:
-                        n_timeout += 1
+                        if score is None:
+                            n_timeout += 1
+                            result_out.write(
+                                f"{impl},{method.__name__},{file.name},{seq},{expected},timeout,False,{elapsed:.9f},{visited},{kpos_s:.1f}\n")
+                            continue
+
+                        correct = (score == expected)
+                        n_correct += correct
+                        total_time += elapsed
+                        total_visited += visited
                         result_out.write(
-                            f"{method.__name__},{file.name},{seq},{expected},timeout,False,{elapsed:.9f},{visited},{kpos_s:.1f}\n")
-                        continue
+                            f"{impl},{method.__name__},{file.name},{seq},{expected},{score},{correct},{elapsed:.9f},{visited},{kpos_s:.1f}\n")
 
-                    correct = (score == expected)
-                    n_correct += correct
-                    total_time += elapsed
-                    total_visited += visited
-                    result_out.write(
-                        f"{method.__name__},{file.name},{seq},{expected},{score},{correct},{elapsed:.9f},{visited},{kpos_s:.1f}\n")
+                    n = len(positions)
+                    n_solved = n - n_timeout
+                    mean_time = total_time / n_solved if n_solved else float("nan")
+                    mean_visited = total_visited / n_solved if n_solved else float("nan")
+                    kpos_s = total_visited / total_time / 1e3 if total_time > 0 else float("nan")
+                    summary = (f"{impl} {method.__name__} {file.name}: {n_correct}/{n} correct, "
+                               f"{n_timeout} timeout (>{timeout}s), mean time {mean_time:.9f}, mean visited {mean_visited:.1f}, {kpos_s:.1f} K pos/s (solved only)")
+                    print(summary)
+                    summary_out.write(f"# {summary}\n")
 
-                n = len(positions)
-                n_solved = n - n_timeout
-                mean_time = total_time / n_solved if n_solved else float("nan")
-                mean_visited = total_visited / n_solved if n_solved else float("nan")
-                kpos_s = total_visited / total_time / 1e3 if total_time > 0 else float("nan")
-                summary = (f"{method.__name__:10} {file.name}: {n_correct}/{n} correct, "
-                           f"{n_timeout} timeout (>{timeout}s), mean time {mean_time:.9f}, mean visited {mean_visited:.1f}, {kpos_s:.1f} K pos/s (solved only)")
-                print(summary)
-                summary_out.write(f"# {summary}\n")
-
-        print(f"results written to {result_out_path}, and summary to {summary_out_path}")
+            print(f"results written to {result_out_path}, and summary to {summary_out_path}")
 
 
 if __name__ == "__main__":
