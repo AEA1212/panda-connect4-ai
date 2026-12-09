@@ -1,5 +1,8 @@
 import argparse
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, so `utils` imports without installing anything
 
 import robotic as ry
 
@@ -19,7 +22,6 @@ parser.add_argument("--real", action="store_true", help="run on the real robot i
 args = parser.parse_args()
 
 disc = f"disc_{args.color}_{args.k}"
-
 
 C = ry.Config()
 C.addFile(str(SCENE))
@@ -53,7 +55,6 @@ for path in to_column:
 # Open the gripper
 c4.open_gripper(bot, C, disc)
 print(f"{disc} dropped into column {args.col}")
-
 
 bot.moveTo(q_home, timeCost=2.0)
 bot.wait(C, forKeyPressed=False)
