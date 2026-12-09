@@ -2,15 +2,12 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, so `utils` imports without installing anything
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import robotic as ry
 
-from utils import ROOT
 from utils import board_params as bp
 from utils import connect4_helper as c4
-
-SCENE = ROOT / "calibration/scenes/single_right/scene_calib.yml"
+from utils.scene import load_scene
 
 parser = argparse.ArgumentParser(description="Take one disc from a holder and drop it into a column.")
 parser.add_argument("color", nargs="?", default="red", choices=list(bp.HOLDER_ARUCO), help="holder (default: red)")
@@ -23,8 +20,7 @@ args = parser.parse_args()
 
 disc = f"disc_{args.color}_{args.k}"
 
-C = ry.Config()
-C.addFile(str(SCENE))
+C = load_scene(real=args.real)
 q_home = C.getJointState()
 
 bot = ry.BotOp(C, useRealRobot=args.real)

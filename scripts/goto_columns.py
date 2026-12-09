@@ -1,21 +1,20 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, so `utils` imports without installing anything
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import robotic as ry
 
-from utils import ROOT
 from utils import board_params as bp
 from utils import connect4_helper as c4
+from utils.scene import load_scene
 
-SCENE = ROOT / "calibration/scenes/single_right/scene_calib.yml"
+REAL = "--real" in sys.argv
 
-C = ry.Config()
-C.addFile(str(SCENE))
+C = load_scene(real=REAL)
 q_home = C.getJointState()
 
-bot = ry.BotOp(C, useRealRobot="--real" in sys.argv)
+bot = ry.BotOp(C, useRealRobot=REAL)
 bot.home(C)
 
 for i in range(bp.COLS):

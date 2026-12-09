@@ -1,0 +1,7 @@
+## Real robot: the lab computer's up-to-date calibration + our Connect Four board
+
+Include: </home/labcourse/git/calibration/scenes/single_right/scene_calib.yml>
+Include: <connect4.g>
+
+# BotOp finds the gripper of the single arm (ry._left) by the name l_gripper
+l_gripper(gripper): {}

@@ -1,9 +1,9 @@
+import sys
 from pathlib import Path
 
-import robotic as ry
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-ROOT = Path(__file__).resolve().parents[1]
+from utils.scene import load_scene
 
-C = ry.Config()
-C.addFile(str(ROOT / "calibration/scenes/single_right/scene_calib.yml"))
+C = load_scene(real="--real" in sys.argv)
 C.view(True)
