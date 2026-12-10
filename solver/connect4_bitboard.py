@@ -38,6 +38,9 @@ class Position:
         self.history = []  # (col, bit of the new disc) of each move, in play order
         self.num_played = 0  # total play() calls, not decreased by undo (for benchmarking)
 
+    def key(self) -> int:
+        return self.current_position + self.mask + sum(self.BOTTOM)
+
     def is_col_full(self, col: int) -> bool:
         return (self.mask & self.TOP[col]) != 0
 
