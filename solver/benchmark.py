@@ -6,6 +6,7 @@ from solver import connect4, connect4_bitboard
 from solver.negamax import negamax
 from solver.negamax_alpha_beta import negamax_alpha_beta
 from solver.negamax_alpha_beta_order import negamax_alpha_beta_order
+from solver.negamax_alpha_beta_order_transtable import negamax_alpha_beta_order_transtable, reset_trans_table
 
 HERE = Path(__file__).parent
 DATASET = HERE / "dataset"
@@ -21,7 +22,9 @@ Test_L1_R3 = DATASET / "Test_L1_R3"  # begin-hard
 Test_All = [Test_L3_R1, Test_L2_R1, Test_L2_R2, Test_L1_R1, Test_L1_R2, Test_L1_R3]
 
 Benchmark_Files = [Test_L3_R1]
-Benchmark_Methods = [negamax, negamax_alpha_beta, negamax_alpha_beta_order]
+Benchmark_Methods = [negamax, negamax_alpha_beta, negamax_alpha_beta_order, negamax_alpha_beta_order_transtable]
+Bitboard_Only = {negamax_alpha_beta_order_transtable}  # need Position.key(), so skipped for array impl
+Method_Reset = {negamax_alpha_beta_order_transtable: reset_trans_table}  # run before each position, not timed (as Pons)
 Benchmark_Impls = {"array": connect4.Position, "bitboard": connect4_bitboard.Position}  # Position classes to compare
 Max_Positions = None  # None for all
 Timeout = 10  # seconds per position, None for no limit
@@ -61,6 +64,8 @@ def main(timeout: int | None = Timeout) -> None:
     RESULTS.mkdir(exist_ok=True)
     for impl, Position in Benchmark_Impls.items():
         for method in Benchmark_Methods:
+            if method in Bitboard_Only and not hasattr(Position, "key"):
+                continue
             log_time = time.strftime('%Y%m%d_%H%M%S')
             result_out_path = RESULTS / f"benchmark_{impl}_{method.__name__}_{log_time}.csv"
             summary_out_path = RESULTS / f"benchmark_summary_{impl}_{method.__name__}_{log_time}.txt"
@@ -74,6 +79,9 @@ def main(timeout: int | None = Timeout) -> None:
                     for seq, expected in positions:
                         pos = Position()
                         pos.sequence_encode(seq)
+
+                        if method in Method_Reset:
+                            Method_Reset[method]()  # empty the transposition table, outside the timing
 
                         played_before = pos.num_played
                         start = time.perf_counter()
