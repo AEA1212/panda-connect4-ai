@@ -15,6 +15,8 @@ APPROACH = 0.06           # straight vertical approach height above a disc in th
 SAFE_HEIGHT = 0.01        # held disc bottom above the board top (towers) while moving to a column
 INSERT_DEPTH = 0.002      # disc bottom below the grid top when it is released: the tip is in the slot
 
+MAX_JOINT_SPEED = 0.8     # rad/s, well below the Panda limits (~2.2 rad/s)
+MAX_JOINT_ACC = 2.0       # rad/s^2, well below the Panda limits (~10 rad/s^2)
 
 def vertical_aligned_with_axis(komo, times, axis=(0, 1, 0), scale=1e1):
     """Gripper pointing down, turned about world z so the fingers close along axis (default world y).
@@ -92,9 +94,15 @@ def goto_column(C, col, disc=None, info="column"):
     drop = bp.column_top(C, col, bp.DISC_D / 2 - INSERT_DEPTH) + [0, 0, off]            # disc centre at the release
     p_now = C.getFrame(frame).getPosition()
     paths = []
-    for name, target, line in (("up", [p_now[0], p_now[1], above[2]], True), ("over", above, False), ("down", drop, True)):
+    # holding a disc the gripper is already vertical (it must stay so: the disc is in the holder);
+    # without one (e.g. from home) it turns vertical gradually instead of in the first step
+    up_vertical = (0.0, 1.0) if disc is not None else (0.7, 1.0)
+    for name, target, line, vertical in (("up", [p_now[0], p_now[1], above[2]], True, up_vertical),
+                                         ("over", above, False, (0.0, 1.0)),
+                                         ("down", drop, True, (0.0, 1.0))):
         q = ik_vertical(C, target, frame=frame, info=f"{info} {name}")
-        path = motion(C, q, line_xy=C.getFrame(GRIPPER).getPosition() if line else None, info=f"{info} {name}")
+        path = motion(C, q, vertical=vertical, line_xy=C.getFrame(GRIPPER).getPosition() if line else None,
+                      info=f"{info} {name}")
         if path is None:
             C.setJointState(q0)
             return None
@@ -104,9 +112,17 @@ def goto_column(C, col, disc=None, info="column"):
     return tuple(paths)
 
 
-def execute(bot, C, path, duration=3.0):
-    """Run a planned path and wait until it is done."""
-    bot.move(path, [duration])
+def execute(bot, C, path):
+    """Run a planned path and wait until it is done.
+
+    Timed so that no joint is faster than MAX_JOINT_SPEED or accelerates more than MAX_JOINT_ACC
+    (too fast and the real Panda stops with a reflex error: red light).
+    """
+    q = np.array(path)
+    dq = np.abs(np.diff(q, axis=0)).max()              # biggest joint change between two waypoints
+    ddq = np.abs(np.diff(q, 2, axis=0)).max()          # ... and of that change between two steps
+    dt = max(dq / MAX_JOINT_SPEED, np.sqrt(ddq / MAX_JOINT_ACC))   # time between two waypoints
+    bot.move(path, [dt * len(path)])
     bot.wait(C, forKeyPressed=False, forTimeToEnd=True)
 
 
