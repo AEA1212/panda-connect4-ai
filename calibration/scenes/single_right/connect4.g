@@ -31,7 +31,7 @@ aruco_3(board): { pose: [0, -0.0986, 0], shape: quad, size: [0.04, 0.04], aruco_
 aruco_4(board): { pose: [0, -0.0574, 0.1802, 0.707107, 0.707107, 0, 0], shape: quad, size: [0.04, 0.04], aruco_id: 4 }
 aruco_5(board): { pose: [0.294, -0.0574, 0.1802, 0.707107, 0.707107, 0, 0], shape: quad, size: [0.04, 0.04], aruco_id: 5 }
 # red disc holder and discs
-holder_red(table): { pose: [-0.4875, -0.18, 0.0693, 0.707107, 0, 0, 0.707107], shape: marker, size: [0.1], simulate: false }
+holder_red(table): { pose: [-0.18, 0.08, 0.0693], shape: marker, size: [0.1], simulate: false }
 holder_red_half_a(holder_red): { pose: [0.0775, -0.0275, -0.0193], mesh: <meshes/holder_half.ply>, color: [0.3, 0.3, 0.33], simulate: false }
 holder_red_half_b(holder_red): { pose: [0.2825, -0.0275, -0.0193, 0, 0, 0, 1], mesh: <meshes/holder_half.ply>, color: [0.3, 0.3, 0.33], simulate: false }
 holder_red_base(holder_red): { pose: [0.18, -0.0275, -0.0173], shape: box, size: [0.31, 0.076, 0.004], color: [0, 0, 0, 0], contact: 1, simulate: true }
@@ -64,28 +64,28 @@ aruco_6(holder_red): { pose: [0, 0, 0], shape: quad, size: [0.04, 0.04], aruco_i
 aruco_7(holder_red): { pose: [0.36, 0, 0], shape: quad, size: [0.04, 0.04], aruco_id: 7 }
 aruco_8(holder_red): { pose: [0.36, -0.055, 0], shape: quad, size: [0.04, 0.04], aruco_id: 8 }
 aruco_9(holder_red): { pose: [0, -0.055, 0], shape: quad, size: [0.04, 0.04], aruco_id: 9 }
-disc_red_0: { pose: [-0.4775, -0.15, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_1: { pose: [-0.4775, -0.12, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_2: { pose: [-0.4775, -0.09, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_3: { pose: [-0.4775, -0.06, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_4: { pose: [-0.4775, -0.03, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_5: { pose: [-0.4775, 0, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_6: { pose: [-0.4775, 0.03, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_7: { pose: [-0.4775, 0.06, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_8: { pose: [-0.4775, 0.09, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_9: { pose: [-0.4775, 0.12, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_10: { pose: [-0.4775, 0.15, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_11: { pose: [-0.4425, -0.15, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_12: { pose: [-0.4425, -0.12, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_13: { pose: [-0.4425, -0.09, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_14: { pose: [-0.4425, -0.06, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_15: { pose: [-0.4425, -0.03, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_16: { pose: [-0.4425, 0, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_17: { pose: [-0.4425, 0.03, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_18: { pose: [-0.4425, 0.06, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_19: { pose: [-0.4425, 0.09, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_20: { pose: [-0.4425, 0.12, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
-disc_red_21: { pose: [-0.4425, 0.15, 0.669, 0.707107, -0.707107, 0, 0], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_0: { pose: [-0.1500, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_1: { pose: [-0.1200, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_2: { pose: [-0.0900, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_3: { pose: [-0.0600, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_4: { pose: [-0.0300, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_5: { pose: [0.0000, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_6: { pose: [0.0300, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_7: { pose: [0.0600, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_8: { pose: [0.0900, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_9: { pose: [0.1200, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_10: { pose: [0.1500, 0.0700, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_11: { pose: [-0.1500, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_12: { pose: [-0.1200, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_13: { pose: [-0.0900, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_14: { pose: [-0.0600, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_15: { pose: [-0.0300, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_16: { pose: [0.0000, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_17: { pose: [0.0300, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_18: { pose: [0.0600, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_19: { pose: [0.0900, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_20: { pose: [0.1200, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
+disc_red_21: { pose: [0.1500, 0.0350, 0.669, 0.500000, -0.500000, 0.500000, -0.500000], shape: cylinder, size: [0.008, 0.015], color: [0.85, 0.08, 0.08], contact: 1, mass: 0.006, inertia: [3.695e-07, 3.695e-07, 6.75e-07] }
 # yellow disc holder and discs
 holder_yellow(table): { pose: [0.4325, -0.18, 0.0693, 0.707107, 0, 0, 0.707107], shape: marker, size: [0.1], simulate: false }
 holder_yellow_half_a(holder_yellow): { pose: [0.0775, -0.0275, -0.0193], mesh: <meshes/holder_half.ply>, color: [0.3, 0.3, 0.33], simulate: false }

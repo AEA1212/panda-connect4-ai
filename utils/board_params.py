@@ -91,6 +91,11 @@ def cell_center(C, col, row):
     return _world(C, GRID_FRAME, [column_x(col), COL_Y0, row_z(row)])
 
 
+def holder_axis(C, color):
+    """World direction of the holder's x axis = the axis of its discs (the fingers close along it)."""
+    return C.getFrame(HOLDER_FRAMES[color]).getRotationMatrix()[:, 0]
+
+
 def holder_slot(C, color, k):
     """World position of the center of seated disc k (0..21) in the red/yellow holder.
 

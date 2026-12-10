@@ -20,35 +20,44 @@ MAX_JOINT_ACC = 2.0       # rad/s^2, well below the Panda limits (~10 rad/s^2)
 
 def vertical_aligned_with_axis(komo, times, axis=(0, 1, 0), scale=1e1):
     """Gripper pointing down, turned about world z so the fingers close along axis (default world y).
+
+    axis None: only pointing down, turned freely about z
     """
+    if axis is None:
+        komo.addObjective(times, ry.FS.vectorZ, [GRIPPER], ry.OT.eq, [scale], [0, 0, 1])  # pointing down
+        return
     n = np.cross([0, 0, 1], axis)
     n = n / np.linalg.norm(n)
     komo.addObjective(times, ry.FS.vectorZ, [GRIPPER], ry.OT.eq, [scale], [0, 0, 1])      # pointing down
     komo.addObjective(times, ry.FS.vectorX, [GRIPPER], ry.OT.eq, [scale * n], [0])        # fingers along axis
 
 
-def ik_vertical(C, pos, frame=GRIPPER, info="ik"):
-    """Joints that put frame at pos with the gripper vertical, collision-free; None if infeasible."""
+def ik_vertical(C, pos, frame=GRIPPER, info="ik", axis=(0, 1, 0)):
+    """Joints that put frame at pos with the gripper vertical, collision-free; None if infeasible.
+
+    axis: world direction the fingers close along (see vertical_aligned_with_axis)
+    """
     h = My_KOMO_Helper(info)
     h.setup_inverse_kinematics(C)
     h.komo.addObjective([], ry.FS.position, [frame], ry.OT.eq, [1e1], pos)
-    vertical_aligned_with_axis(h.komo, [])
+    vertical_aligned_with_axis(h.komo, [], axis=axis)
     h.solve(verbose=0)
     return h.komo.getPath()[0] if h.feasible else None
 
 
-def motion(C, q_target, vertical=(0.0, 1.0), line_xy=None, info="motion"):
+def motion(C, q_target, vertical=(0.0, 1.0), line_xy=None, info="motion", axis=(0, 1, 0)):
     """Collision-free path from the current joints of C to q_target.
 
     vertical: time interval (phase 0..1) in which the gripper must point down, None for nowhere
     line_xy:  keep the gripper on the vertical line through this (x, y) the whole way
+    axis:     world direction the fingers close along while vertical, None to let the gripper turn about z
     """
     if q_target is None:
         return None
     h = My_KOMO_Helper(info)
     h.setup_point_to_point_motion(C, q_target, collision_scale=1e1)
     if vertical is not None:
-        vertical_aligned_with_axis(h.komo, list(vertical))
+        vertical_aligned_with_axis(h.komo, list(vertical), axis=axis)
     if line_xy is not None:
         h.komo.addObjective([0.0, 1.0], ry.FS.position, [GRIPPER], ry.OT.eq, [[1e1, 0, 0], [0, 1e1, 0]],
                             [line_xy[0], line_xy[1], 0])
@@ -56,28 +65,30 @@ def motion(C, q_target, vertical=(0.0, 1.0), line_xy=None, info="motion"):
     return h.path if h.feasible else None
 
 
-def grasp_disc(C, disc_pos, info="grasp"):
+def grasp_disc(C, disc_pos, info="grasp", axis=(0, 1, 0)):
     """Plan the grasp of a disc standing at disc_pos (disc center, world), e.g. bp.holder_slot(C, "red", k).
 
     Returns (to_above, down): to APPROACH above the grasp pose (vertical at the end), then
     straight down until the pads hold the top of the disc; None if not feasible.
     Plans with the finger opening C has now: open the gripper first (open_gripper syncs C).
+    axis: world direction the fingers close along = the disc's axis, e.g. bp.holder_axis(C, "red")
     """
     q0 = C.getJointState()
     p_grasp = np.asarray(disc_pos, float) + [0, 0, GRASP_Z]
     p_above = p_grasp + [0, 0, APPROACH]
-    q_above = ik_vertical(C, p_above, info=info + " above")
-    to_above = motion(C, q_above, vertical=(0.7, 1.0), info=info + " to above")
+    q_above = ik_vertical(C, p_above, info=info + " above", axis=axis)
+    to_above = motion(C, q_above, vertical=(0.7, 1.0), info=info + " to above", axis=axis)
     if to_above is None:
         return None
 
     C.setJointState(q_above)
-    down = motion(C, ik_vertical(C, p_grasp, info=info + " ik"), line_xy=p_grasp, info=info + " down")
+    down = motion(C, ik_vertical(C, p_grasp, info=info + " ik", axis=axis), line_xy=p_grasp, info=info + " down",
+                  axis=axis)
     C.setJointState(q0)
     return None if down is None else (to_above, down)
 
 
-def goto_column(C, col, disc=None, info="column"):
+def goto_column(C, col, disc=None, info="column", grasp_axis=(0, 1, 0)):
     """Plan bringing the held disc to the opening of column col, the gripper vertical all the way.
 
     Returns (up, over, down), or None if not feasible:
@@ -86,6 +97,8 @@ def goto_column(C, col, disc=None, info="column"):
       down  straight down until the disc tip is INSERT_DEPTH into the slot of column col
     With disc (attached to the gripper in C, see close_gripper) the targets are on the disc itself
     and the disc is collision-checked; without it the disc is taken to be GRASP_Z below the gripper.
+    grasp_axis: the fingers' direction at the grasp (the holder's axis): kept on the way up, turned to world y
+    (the board's axis) on the way over
     """
     q0 = C.getJointState()
     frame, off = (disc, 0.0) if disc is not None else (GRIPPER, GRASP_Z)
@@ -97,12 +110,15 @@ def goto_column(C, col, disc=None, info="column"):
     # holding a disc the gripper is already vertical (it must stay so: the disc is in the holder);
     # without one (e.g. from home) it turns vertical gradually instead of in the first step
     up_vertical = (0.0, 1.0) if disc is not None else (0.7, 1.0)
-    for name, target, line, vertical in (("up", [p_now[0], p_now[1], above[2]], True, up_vertical),
-                                         ("over", above, False, (0.0, 1.0)),
-                                         ("down", drop, True, (0.0, 1.0))):
-        q = ik_vertical(C, target, frame=frame, info=f"{info} {name}")
+    board_axis = (0, 1, 0)
+    turn = not np.allclose(np.abs(grasp_axis), board_axis)                     # holder not along the board
+    for name, target, line, vertical, axis_ik, axis_path in (
+            ("up", [p_now[0], p_now[1], above[2]], True, up_vertical, grasp_axis, grasp_axis),
+            ("over", above, False, (0.0, 1.0), board_axis, None if turn else board_axis),
+            ("down", drop, True, (0.0, 1.0), board_axis, board_axis)):
+        q = ik_vertical(C, target, frame=frame, info=f"{info} {name}", axis=axis_ik)
         path = motion(C, q, vertical=vertical, line_xy=C.getFrame(GRIPPER).getPosition() if line else None,
-                      info=f"{info} {name}")
+                      info=f"{info} {name}", axis=axis_path)
         if path is None:
             C.setJointState(q0)
             return None
