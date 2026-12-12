@@ -17,6 +17,9 @@ q_home = C.getJointState()
 bot = ry.BotOp(C, useRealRobot=REAL)
 bot.home(C)
 
+# close the gripper
+c4.close_gripper(bot, C, None)
+
 for i in range(bp.COLS):
     while True:
         bot.sync(C, 0.1)

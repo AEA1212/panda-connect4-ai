@@ -5,18 +5,19 @@ from utils import board_params as bp
 from utils.manip_helper import My_KOMO_Helper
 
 GRIPPER = "gripper"
-FINGER = "panda_finger_joint1"   # finger 2 mirrors finger 1; joint value = half the opening
+FINGER = "panda_finger_joint1"  # finger 2 mirrors finger 1; joint value = half the opening
 
-FINGER_PAD_Z = 0.010      # the finger pads reach 10 mm below the gripper frame
-OPEN_WIDTH = 0.016        # opening between the pads next to other discs (holder pitch 30, disc 8, pads 16):
+FINGER_PAD_Z = 0.010  # the finger pads reach 10 mm below the gripper frame
+OPEN_WIDTH = 0.016  # standard opening between the pads: disc (8 mm) + 4 mm each side
 
-GRASP_Z = 0.010           # gripper frame above the disc center: pads 5 mm above the holder top, 10 mm of disc held
-APPROACH = 0.06           # straight vertical approach height above a disc in the holder
-SAFE_HEIGHT = 0.01        # held disc bottom above the board top (towers) while moving to a column
-INSERT_DEPTH = 0.002      # disc bottom below the grid top when it is released: the tip is in the slot
+GRASP_Z = 0.010  # gripper frame above the disc center: pads 5 mm above the holder top, 10 mm of disc held
+APPROACH = 0.06  # straight vertical approach height above a disc in the holder
+SAFE_HEIGHT = 0.01  # held disc bottom above the board top (towers) while moving to a column
+INSERT_DEPTH = 0.002  # disc bottom below the grid top when it is released: the tip is in the slot
 
-MAX_JOINT_SPEED = 0.8     # rad/s, well below the Panda limits (~2.2 rad/s)
-MAX_JOINT_ACC = 2.0       # rad/s^2, well below the Panda limits (~10 rad/s^2)
+MAX_JOINT_SPEED = 1.0  # rad/s, well below the Panda limits (~2.2 rad/s)
+MAX_JOINT_ACC = 5.0  # rad/s^2, well below the Panda limits (~10 rad/s^2)
+
 
 def vertical_aligned_with_axis(komo, times, axis=(0, 1, 0), scale=1e1):
     """Gripper pointing down, turned about world z so the fingers close along axis (default world y).
@@ -27,7 +28,7 @@ def vertical_aligned_with_axis(komo, times, axis=(0, 1, 0), scale=1e1):
     if axis is not None:
         n = np.cross([0, 0, 1], axis)
         n = n / np.linalg.norm(n)
-        komo.addObjective(times, ry.FS.vectorX, [GRIPPER], ry.OT.eq, [scale * n], [0])        # fingers along axis
+        komo.addObjective(times, ry.FS.vectorX, [GRIPPER], ry.OT.eq, [scale * n], [0])  # fingers along axis
 
 
 def ik_vertical(C, pos, frame=GRIPPER, info="ik", axis=(0, 1, 0)):
@@ -100,16 +101,16 @@ def goto_column(C, col, disc=None, info="column", grasp_axis=(0, 1, 0)):
     """
     q0 = C.getJointState()
     frame, off = (disc, 0.0) if disc is not None else (GRIPPER, GRASP_Z)
-    board_top = bp.BOARD_TOP - bp.GRID_TOP                                     # towers above the grid top
+    board_top = bp.BOARD_TOP - bp.GRID_TOP  # towers above the grid top
     above = bp.column_top(C, col, board_top + SAFE_HEIGHT + bp.DISC_D / 2) + [0, 0, off]  # disc centre above the column
-    drop = bp.column_top(C, col, bp.DISC_D / 2 - INSERT_DEPTH) + [0, 0, off]            # disc centre at the release
+    drop = bp.column_top(C, col, bp.DISC_D / 2 - INSERT_DEPTH) + [0, 0, off]  # disc centre at the release
     p_now = C.getFrame(frame).getPosition()
     paths = []
     # holding a disc the gripper is already vertical (it must stay so: the disc is in the holder);
     # without one (e.g. from home) it turns vertical gradually instead of in the first step
     up_vertical = (0.0, 1.0) if disc is not None else (0.7, 1.0)
     board_axis = (0, 1, 0)
-    turn = not np.allclose(np.abs(grasp_axis), board_axis)                     # holder not along the board
+    turn = not np.allclose(np.abs(grasp_axis), board_axis)  # holder not along the board
     for name, target, line, vertical, axis_ik, axis_path in (
             ("up", [p_now[0], p_now[1], above[2]], True, up_vertical, grasp_axis, grasp_axis),
             ("over", above, False, (0.0, 1.0), board_axis, None if turn else board_axis),
@@ -133,25 +134,32 @@ def execute(bot, C, path):
     (too fast and the real Panda stops with a reflex error: red light).
     """
     q = np.array(path)
-    dq = np.abs(np.diff(q, axis=0)).max()              # biggest joint change between two waypoints
-    ddq = np.abs(np.diff(q, 2, axis=0)).max()          # ... and of that change between two steps
-    dt = max(dq / MAX_JOINT_SPEED, np.sqrt(ddq / MAX_JOINT_ACC))   # time between two waypoints
+    dq = np.abs(np.diff(q, axis=0)).max()  # biggest joint change between two waypoints
+    ddq = np.abs(np.diff(q, 2, axis=0)).max()  # ... and of that change between two steps
+    dt = max(dq / MAX_JOINT_SPEED, np.sqrt(ddq / MAX_JOINT_ACC))  # time between two waypoints
     bot.move(path, [dt * len(path)])
     bot.wait(C, forKeyPressed=False, forTimeToEnd=True)
 
 
-def close_gripper(bot, C, disc, force=10.0):
+def close_gripper(bot, C, disc=None, force=10.0):
     """Close on the disc and attach it to the gripper in the planning model."""
-    bot.gripperCloseGrasp(ry._left, disc, force=force, width=bp.DISC_T)
+    if disc is None:
+        bot.gripperMove(ry._left, width=bp.DISC_T)
+    else:
+        bot.gripperCloseGrasp(ry._left, disc, force=force, width=bp.DISC_T)
     while not bot.gripperDone(ry._left):
         bot.sync(C, 0.1)
-    C.attach(GRIPPER, disc)
+    bot.sync(C)
+    if disc is not None:
+        C.attach(GRIPPER, disc)
 
 
-def open_gripper(bot, C, disc=None):
-    """Open the gripper (BotOp default width); a held disc is detached from the gripper in the planning model."""
-    bot.gripperMove(ry._left)
+def open_gripper(bot, C, disc=None, width=OPEN_WIDTH):
+    """Open the gripper to width (default OPEN_WIDTH, not fully); a held disc is detached from the gripper in the
+    planning model."""
+    bot.gripperMove(ry._left, width=width)
     while not bot.gripperDone(ry._left):
         bot.sync(C, 0.1)
+    bot.sync(C)
     if disc is not None:
         C.getFrame(disc).unLink()
