@@ -18,7 +18,7 @@ class Position:
         1  8 15 22 29 36 43
         0  7 14 21 28 35 42
 
-    current_position: stones of the player to move, mask: all stones.
+    current_position: discs of the player to move, mask: all discs.
     """
     WIDTH = 7
     HEIGHT = 6
@@ -49,7 +49,7 @@ class Position:
 
     def play(self, col: int) -> None:
         if not self.is_col_full(col):
-            self.current_position ^= self.mask  # (XOR) switch players: the opponent's stones become the current ones
+            self.current_position ^= self.mask  # (XOR) switch players: the opponent's discs become the current ones
             new = (self.mask + self.BOTTOM[col]) & self.COLUMN[col]  # & COLUMN keeps only the new (without other cols)
             self.mask |= new  # (OR) add the new bit to the mask
 
@@ -110,7 +110,7 @@ class Position:
             self.play(col)
         return len(seq)
 
-    def get_stones_left(self):
+    def get_discs_left(self):
         return (WIDTH * HEIGHT + 1 - self.get_num_moves()) // 2
 
     def cell(self, col: int, row: int) -> int:

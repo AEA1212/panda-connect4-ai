@@ -9,11 +9,10 @@ def negamax_alpha_beta_order(p: Position, alpha: int = Position.MIN_SCORE, beta:
     # winning move
     for i in range(p.WIDTH):
         if not p.is_col_full(i) and p.is_winning_move(i):
-            return p.get_stones_left()
+            return p.get_discs_left()
 
     # upper bound -> we cannot win immediately, so the best possible is winning with our next move
-    my_stones_left = (p.WIDTH * p.HEIGHT + 1 - p.get_num_moves()) // 2
-    max_score = my_stones_left + 1
+    max_score = p.get_discs_left() - 1
     if beta > max_score:
         beta = max_score  # shrink the window, no need to search above the max
         if alpha >= beta:

@@ -51,7 +51,7 @@ class Position:
 
         # horizontal (dy=0) and the two diagonals (dy=-1, dy=1)
         for dy in (-1, 0, 1):
-            nb = 0  # aligned stones of the current player around dy
+            nb = 0  # aligned discs of the current player around dy
             for dx in (-1, 1):  # continue counting for different dx directions, reset only for dy
                 x, y = col + dx, row + dx * dy
                 while 0 <= x < self.WIDTH and 0 <= y < self.HEIGHT and self.board[x][y] == player:
@@ -76,7 +76,7 @@ class Position:
             self.play(col)
         return len(seq)
 
-    def get_stones_left(self):
+    def get_discs_left(self):
         return (self.WIDTH * self.HEIGHT + 1 - self.get_num_moves()) // 2
 
     def __str__(self) -> str:

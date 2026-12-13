@@ -9,7 +9,7 @@ def negamax(p: Position) -> int:
     # winning move
     for i in range(p.WIDTH):
         if not p.is_col_full(i) and p.is_winning_move(i):
-            return p.get_stones_left()
+            return p.get_discs_left()
 
     # try all possible moves
     best_score = p.MIN_SCORE

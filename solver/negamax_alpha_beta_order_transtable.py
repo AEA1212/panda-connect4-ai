@@ -27,11 +27,10 @@ def _search(p: Position, alpha: int, beta: int) -> int:
     # winning move
     for i in range(p.WIDTH):
         if not p.is_col_full(i) and p.is_winning_move(i):
-            return p.get_stones_left()
+            return p.get_discs_left()
 
     # upper bound -> we cannot win immediately, so the best possible is winning with our next move
-    my_stones_left = (p.WIDTH * p.HEIGHT + 1 - p.get_num_moves()) // 2
-    max_score = my_stones_left + 1
+    max_score = p.get_discs_left() - 1
 
     # keep the tighter upper bound
     val = TRANS_TABLE.get(p.key())
