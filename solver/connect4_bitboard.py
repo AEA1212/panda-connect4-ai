@@ -33,6 +33,7 @@ class Position:
         self.TOP = [(1 << (HEIGHT - 1)) << c * (HEIGHT + 1) for c in range(WIDTH)]
         self.BOTTOM = [1 << c * (HEIGHT + 1) for c in range(WIDTH)]
         self.COLUMN = [((1 << HEIGHT) - 1) << c * (HEIGHT + 1) for c in range(WIDTH)]
+        self.BOARD = sum(self.BOTTOM) * ((1 << HEIGHT) - 1)  # all playable cells (without top bit)
 
         self.num_moves = 0
         self.history = []  # (col, bit of the new disc) of each move, in play order
@@ -96,6 +97,61 @@ class Position:
 
         return False
 
+    def possible_cells(self) -> int:
+        return (self.mask + sum(self.BOTTOM)) & self.BOARD  # the lowest free cell of each non-full column
+
+    def compute_winning_position(self, position: int, mask: int) -> int:
+        # vertical
+        r = (position << 1) & (position << 2) & (position << 3)
+
+        # horizontal (check right)
+        p = (position << (HEIGHT + 1)) & (position << 2 * (HEIGHT + 1))  # 2 discs on one side
+        r |= p & (position << 3 * (HEIGHT + 1))  # and a third on the same side
+        r |= p & (position >> (HEIGHT + 1))  # or one on the other side
+        # horizontal (check left)
+        p = (position >> (HEIGHT + 1)) & (position >> 2 * (HEIGHT + 1))  # 2 discs on the other side
+        r |= p & (position << (HEIGHT + 1))  # and a third on the same side
+        r |= p & (position >> 3 * (HEIGHT + 1))  # or one on the other side
+
+        # diagonal 1 (135) (check down-right)
+        p = (position << HEIGHT) & (position << 2 * HEIGHT)  # 2 discs on one side (down-right)
+        r |= p & (position << 3 * HEIGHT )  # and a third on the same side
+        r |= p & (position >> HEIGHT)  # or one on the other side
+        # horizontal (check up-left)
+        p = (position >> HEIGHT) & (position >> 2 * HEIGHT)  # 2 discs on the other side (up-left)
+        r |= p & (position << HEIGHT)  # and a third on the same side
+        r |= p & (position >> 3 * HEIGHT )  # or one on the other side
+
+        # diagonal 2 (45) (check up-right)
+        p = (position << (HEIGHT + 2)) & (position << 2 * (HEIGHT + 2))  # 2 discs on one side (up-right)
+        r |= p & (position << 3 * (HEIGHT + 2))  # and a third on the same side
+        r |= p & (position >> (HEIGHT + 2))  # or one on the other side
+        # horizontal (check down-left)
+        p = (position >> (HEIGHT + 2)) & (position >> 2 * (HEIGHT + 2))  # 2 discs on the other side (down-left)
+        r |= p & (position << (HEIGHT + 2))  # and a third on the same side
+        r |= p & (position >> 3 * (HEIGHT + 2))  # or one on the other side
+
+        return r & (self.BOARD ^ mask)  # only empty cells
+
+    def winning_position(self) -> int:
+        return self.compute_winning_position(self.current_position, self.mask)
+
+    def opponent_winning_position(self) -> int:
+        return self.compute_winning_position(self.current_position ^ self.mask, self.mask)
+
+    def can_win_next(self) -> bool:
+        return (self.winning_position() & self.possible_cells()) != 0
+
+    def possible_non_losing_moves(self) -> int:
+        possible_mask = self.possible_cells()
+        opponent_win = self.opponent_winning_position()
+        forced_moves = possible_mask & opponent_win  # the opponent would win there next: we must play it
+        if forced_moves:
+            if forced_moves & (forced_moves - 1):  # more than one bit: 2 ways to win -> not possible to anticipate
+                return 0
+            possible_mask = forced_moves  # the only move that does not lose
+        return possible_mask & ~(opponent_win >> 1)  # never play just below an opponent winning cell
+
     def sequence_encode(self, seq: str) -> int:
         for i, ch in enumerate(seq):
             col = ord(ch) - ord("1")
@@ -153,7 +209,6 @@ class Position:
         plt.yticks(range(HEIGHT), [chr(ord("A") + y) for y in range(HEIGHT)])
         plt.tight_layout()
         plt.show()
-
 
 # pos = Position()
 # pos.sequence_encode("112211221122556655665566")

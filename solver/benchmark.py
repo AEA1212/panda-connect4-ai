@@ -9,6 +9,9 @@ from solver.negamax_alpha_beta_order import negamax_alpha_beta_order
 from solver.negamax_alpha_beta_order_transtable import negamax_alpha_beta_order_transtable, reset_trans_table
 from solver import negamax_alpha_beta_order_transtable_iterative_deepening as id_solver
 from solver.negamax_alpha_beta_order_transtable_iterative_deepening import negamax_alpha_beta_order_transtable_iterative_deepening
+from solver import negamax_alpha_beta_order_transtable_iterative_deepening_anticipate as anticipate_solver
+from solver.negamax_alpha_beta_order_transtable_iterative_deepening_anticipate import \
+    negamax_alpha_beta_order_transtable_iterative_deepening_anticipate
 
 HERE = Path(__file__).parent
 DATASET = HERE / "dataset"
@@ -23,14 +26,16 @@ Test_L1_R2 = DATASET / "Test_L1_R2"  # begin-medium
 Test_L1_R3 = DATASET / "Test_L1_R3"  # begin-hard
 Test_All = [Test_L3_R1, Test_L2_R1, Test_L2_R2, Test_L1_R1, Test_L1_R2, Test_L1_R3]
 
-Benchmark_Files = [Test_L3_R1]
-Benchmark_Methods = [negamax, negamax_alpha_beta, negamax_alpha_beta_order, negamax_alpha_beta_order_transtable,
-                     negamax_alpha_beta_order_transtable_iterative_deepening]
-Bitboard_Only = {negamax_alpha_beta_order_transtable, negamax_alpha_beta_order_transtable_iterative_deepening}  # need Position.key(), so skipped for array impl
+Benchmark_Files = Test_All
+Benchmark_Methods = [negamax_alpha_beta_order_transtable_iterative_deepening,
+                     negamax_alpha_beta_order_transtable_iterative_deepening_anticipate]
+Bitboard_Only = {negamax_alpha_beta_order_transtable, negamax_alpha_beta_order_transtable_iterative_deepening,
+                 negamax_alpha_beta_order_transtable_iterative_deepening_anticipate}  # need Position.key(), so skipped for array impl
 Method_Reset = {negamax_alpha_beta_order_transtable: reset_trans_table,
-                negamax_alpha_beta_order_transtable_iterative_deepening: id_solver.reset_trans_table}  # run before each position, not timed (as Pons)
+                negamax_alpha_beta_order_transtable_iterative_deepening: id_solver.reset_trans_table,
+                negamax_alpha_beta_order_transtable_iterative_deepening_anticipate: anticipate_solver.reset_trans_table}  # run before each position, not timed (as Pons)
 Benchmark_Impls = {"array": connect4.Position, "bitboard": connect4_bitboard.Position}  # Position classes to compare
-Max_Positions = None  # None for all
+Max_Positions = 10  # None for all
 Timeout = 10  # seconds per position, None for no limit
 
 
