@@ -115,12 +115,12 @@ class Position:
 
         # diagonal 1 (135) (check down-right)
         p = (position << HEIGHT) & (position << 2 * HEIGHT)  # 2 discs on one side (down-right)
-        r |= p & (position << 3 * HEIGHT )  # and a third on the same side
+        r |= p & (position << 3 * HEIGHT)  # and a third on the same side
         r |= p & (position >> HEIGHT)  # or one on the other side
         # horizontal (check up-left)
         p = (position >> HEIGHT) & (position >> 2 * HEIGHT)  # 2 discs on the other side (up-left)
         r |= p & (position << HEIGHT)  # and a third on the same side
-        r |= p & (position >> 3 * HEIGHT )  # or one on the other side
+        r |= p & (position >> 3 * HEIGHT)  # or one on the other side
 
         # diagonal 2 (45) (check up-right)
         p = (position << (HEIGHT + 2)) & (position << 2 * (HEIGHT + 2))  # 2 discs on one side (up-right)
@@ -151,6 +151,9 @@ class Position:
                 return 0
             possible_mask = forced_moves  # the only move that does not lose
         return possible_mask & ~(opponent_win >> 1)  # never play just below an opponent winning cell
+
+    def move_score(self, move: int) -> int:
+        return self.compute_winning_position(self.current_position | move, self.mask).bit_count()
 
     def sequence_encode(self, seq: str) -> int:
         for i, ch in enumerate(seq):
