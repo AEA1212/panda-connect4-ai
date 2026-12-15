@@ -7,10 +7,10 @@ from utils.manip_helper import My_KOMO_Helper
 GRIPPER = "gripper"
 FINGER = "panda_finger_joint1"  # finger 2 mirrors finger 1; joint value = half the opening
 
-FINGER_PAD_Z = 0.010  # the finger pads reach 10 mm below the gripper frame
+FINGER_PAD_Z = 0.025  # fingertips below the gripper frame
 OPEN_WIDTH = 0.016  # standard opening between the pads: disc (8 mm) + 4 mm each side
 
-GRASP_Z = 0.010  # gripper frame above the disc center: pads 5 mm above the holder top, 10 mm of disc held
+GRASP_Z = FINGER_PAD_Z + 0.0  # gripper frame above the disc center: fingertips at the disc center
 APPROACH = 0.06  # straight vertical approach height above a disc in the holder
 SAFE_HEIGHT = 0.01  # held disc bottom above the board top (towers) while moving to a column
 INSERT_DEPTH = 0.002  # disc bottom below the grid top when it is released: the tip is in the slot
