@@ -37,8 +37,14 @@ GRID_OFFSET = [0.042, -0.0493, 0.0307]  # grid frame in the board frame
 TOWER_LEFT_X = 0.0
 TOWER_RIGHT_X = 0.294
 
-# board ArUco (board frame = ArUco 0)
+# ArUco markers: dictionary and ids
+ARUCO_DICT = "DICT_5X5_50"  # cv2.aruco.<ARUCO_DICT>: the printed markers, and what the rai simulation renders
 ARUCO_SIZE = 0.040  # sticker
+
+# board ArUco (board frame = ArUco 0); each group TL TR BR BL as seen from its side
+BOARD_BASE_IDS = (0, 1, 2, 3)  # feet tops, facing up (front at the bottom)
+BOARD_FRONT_IDS = (4, 5, 6, 7)  # post faces on the robot side, facing -y
+BOARD_BACK_IDS = (8, 9, 10, 11)  # post faces on the far side, facing +y
 BOARD_ARUCO = {  # id: center in the board frame
     0: [0.0, 0.0, 0.0],
     1: [0.294, 0.0, 0.0],
@@ -46,13 +52,19 @@ BOARD_ARUCO = {  # id: center in the board frame
     3: [0.0, -0.0986, 0.0],
     4: [0.0, -0.0574, 0.1802],
     5: [0.294, -0.0574, 0.1802],
+    6: [0.294, -0.0574, 0.0467],
+    7: [0.0, -0.0574, 0.0467],
+    8: [0.294, -0.0412, 0.1802],
+    9: [0.0, -0.0412, 0.1802],
+    10: [0.0, -0.0412, 0.0467],
+    11: [0.294, -0.0412, 0.0467],
 }
 
 GRID_ABOVE_TABLE = 0.042  # grid frame (cell A0 center) above the table top
 
-# holder ArUco (holder frame = ArUco 6 / 10)
+# holder ArUco (holder frame = ArUco 12), TL TR BR BL seen from above
 HOLDER_ARUCO = {  # id: center in the holder frame
-    "red": {6: [0.0, 0.0, 0.0], 7: [0.36, 0.0, 0.0], 8: [0.36, -0.055, 0.0], 9: [0.0, -0.055, 0.0]},
+    "red": {12: [0.0, 0.0, 0.0], 13: [0.36, 0.0, 0.0], 14: [0.36, -0.055, 0.0], 15: [0.0, -0.055, 0.0]},
 }
 
 # disc holder (holder frame), 2 rows x 11 discs
