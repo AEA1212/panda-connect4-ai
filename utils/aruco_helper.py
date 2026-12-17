@@ -113,27 +113,82 @@ def fit_planar(model, measured):
     return R, cb - R @ ca
 
 
-def localize_board(C, measured):
-    """Move the board frame of C so that its base markers match measured {id: world pos} (>= 2 of 0..3).
+def planar_transform(dx, dy, dyaw):
+    """4x4 world correction: turn by dyaw about world z, then shift by (dx, dy)."""
+    D = np.eye(4)
+    D[:2, :2] = [[np.cos(dyaw), -np.sin(dyaw)], [np.sin(dyaw), np.cos(dyaw)]]
+    D[:2, 3] = [dx, dy]
+    return D
 
-    Only x, y and the turn about z: the board stands on the table (its height comes from the model).
+
+def apply_transform(C, frames, D):
+    """Move frames (names) of C by the world correction D (4x4)."""
+    for name in frames:
+        f = C.getFrame(name)
+        T = D @ f.getTransform()
+        f.setPosition(T[:3, 3])
+        f.setQuaternion(_quat(T[:3, :3]))
+
+
+def localize(C, ids, measured, frames):
+    """Move frames of C so that the model markers ids match measured {id: world pos} (>= 2 of ids).
+
+    Only x, y and the turn about z: things standing on the table (the height comes from the model).
+    frames: the frame carrying the markers first, then any frames to move along (e.g. loose discs).
     Returns (dx, dy, dyaw [rad], rms residual [m]) or None with fewer than 2 markers.
     """
-    ids = [i for i in bp.BOARD_BASE_IDS if i in measured]
+    ids = [i for i in ids if i in measured]
     if len(ids) < 2:
         return None
-    frames = marker_frames(C)
-    model = np.array([frames[i].getPosition() for i in ids])
+    mf = marker_frames(C)
+    model = np.array([mf[i].getPosition() for i in ids])
     meas = np.array([measured[i] for i in ids])
     R2, t2 = fit_planar(model, meas)
-    D = np.eye(4)
-    D[:2, :2], D[:2, 3] = R2, t2  # world -> world correction, about z only
-    board = C.getFrame(bp.BOARD_FRAME)
-    T = D @ board.getTransform()
-    board.setPosition(T[:3, 3])
-    board.setQuaternion(_quat(T[:3, :3]))
+    dyaw = np.arctan2(R2[1, 0], R2[0, 0])
+    apply_transform(C, frames, planar_transform(t2[0], t2[1], dyaw))
     res = (R2 @ model[:, :2].T).T + t2 - meas[:, :2]
-    return t2[0], t2[1], np.arctan2(R2[1, 0], R2[0, 0]), float(np.sqrt((res ** 2).sum(1).mean()))
+    return t2[0], t2[1], dyaw, float(np.sqrt((res ** 2).sum(1).mean()))
+
+
+def localize_board(C, measured):
+    """Move the board frame of C to its base markers 0..3 in measured (>= 2), see localize."""
+    return localize(C, bp.BOARD_BASE_IDS, measured, [bp.BOARD_FRAME])
+
+
+def holder_frames(C, color):
+    """The holder frame and its disc frames (not children of the holder in the model)."""
+    discs = [n for n in C.getFrameNames() if n.startswith(f"disc_{color}_")]
+    return [bp.HOLDER_FRAMES[color]] + discs
+
+
+def localize_holder(C, color, measured):
+    """Move the holder frame of color to the holder markers in measured (>= 2), see localize.
+
+    Its discs are not children of the holder: put them in their slots with snap_discs.
+    """
+    return localize(C, list(bp.HOLDER_ARUCO[color]), measured, [bp.HOLDER_FRAMES[color]])
+
+
+def disc_offsets(C, color):
+    """{disc frame: pose relative to the holder}, from the nominal model (call right after loading)."""
+    Th = np.linalg.inv(C.getFrame(bp.HOLDER_FRAMES[color]).getTransform())
+    return {n: Th @ C.getFrame(n).getTransform() for n in holder_frames(C, color)[1:]}
+
+
+def snap_discs(C, color, offsets, bot=None):
+    """Put the discs of C in their slots of the (localized) holder.
+
+    bot: simulation only, also move the simulated discs there (bot.sync writes their poses into C;
+    the holder fit is off by < 1 mm, enough for the model holder to overlap discs left where they were)
+    """
+    Th = C.getFrame(bp.HOLDER_FRAMES[color]).getTransform()
+    for n, rel in offsets.items():
+        T = Th @ rel
+        f = C.getFrame(n)
+        f.setPosition(T[:3, 3])
+        f.setQuaternion(_quat(T[:3, :3]))
+        if bot is not None:
+            bot.cheat_setFramePose(n, list(T[:3, 3]) + list(_quat(T[:3, :3])))
 
 
 def _quat(R):
