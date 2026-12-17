@@ -3,7 +3,7 @@ import numpy as np
 # frames
 GRID_FRAME = "grid"
 BOARD_FRAME = "board"
-HOLDER_FRAMES = {"red": "holder_red"}
+HOLDER_FRAMES = {"black": "holder_black"}
 
 # disc params
 DISC_D = 0.030  # diameter
@@ -64,7 +64,7 @@ GRID_ABOVE_TABLE = 0.042  # grid frame (cell A0 center) above the table top
 
 # holder ArUco (holder frame = ArUco 12), TL TR BR BL seen from above
 HOLDER_ARUCO = {  # id: center in the holder frame
-    "red": {12: [0.0, 0.0, 0.0], 13: [0.36, 0.0, 0.0], 14: [0.36, -0.055, 0.0], 15: [0.0, -0.055, 0.0]},
+    "black": {12: [0.0, 0.0, 0.0], 13: [0.36, 0.0, 0.0], 14: [0.36, -0.055, 0.0], 15: [0.0, -0.055, 0.0]},
 }
 
 # disc holder (holder frame), 2 rows x 11 discs
@@ -108,7 +108,7 @@ def holder_axis(C, color):
 
 
 def holder_slot(C, color, k):
-    """World position of the center of seated disc k (0..21) in the red holder.
+    """World position of the center of seated disc k (0..21) in the black holder.
 
     k 0..10 is row 0 (next to markers 6-7 / 10-11), k 11..21 row 1,
     the same numbering as the disc_<color>_<k> frames in connect4.g.

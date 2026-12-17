@@ -10,7 +10,7 @@ from utils import connect4_helper as c4
 from utils.scene import load_scene
 
 parser = argparse.ArgumentParser(description="Take one disc from a holder and drop it into a column.")
-parser.add_argument("color", nargs="?", default="red", choices=list(bp.HOLDER_ARUCO), help="holder (default: red)")
+parser.add_argument("color", nargs="?", default="black", choices=list(bp.HOLDER_ARUCO), help="holder (default: black)")
 parser.add_argument("k", nargs="?", type=int, default=0, choices=range(bp.N_DISCS), metavar="k",
                     help=f"disc in the holder, 0..{bp.N_DISCS - 1} (default: 0)")
 parser.add_argument("col", nargs="?", type=int, default=3, choices=range(bp.COLS), metavar="col",

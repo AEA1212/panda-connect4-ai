@@ -65,12 +65,12 @@ def motion(C, q_target, vertical=(0.0, 1.0), line_xy=None, info="motion", axis=(
 
 
 def grasp_disc(C, disc_pos, info="grasp", axis=(0, 1, 0)):
-    """Plan the grasp of a disc standing at disc_pos (disc center, world), e.g. bp.holder_slot(C, "red", k).
+    """Plan the grasp of a disc standing at disc_pos (disc center, world), e.g. bp.holder_slot(C, "black", k).
 
     Returns (to_above, down): to APPROACH above the grasp pose (vertical at the end), then
     straight down until the pads hold the top of the disc; None if not feasible.
     Plans with the finger opening C has now: open the gripper first (open_gripper syncs C).
-    axis: world direction the fingers close along = the disc's axis, e.g. bp.holder_axis(C, "red")
+    axis: world direction the fingers close along = the disc's axis, e.g. bp.holder_axis(C, "black")
     """
     q0 = C.getJointState()
     p_grasp = np.asarray(disc_pos, float) + [0, 0, GRASP_Z]
