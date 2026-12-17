@@ -30,6 +30,9 @@ parser.add_argument("--real", action="store_true", help="use the real robot / ca
 parser.add_argument("--cameras", nargs="+", default=["camera_0", "camera_1", "camera_2"], help="cameras to detect with")
 parser.add_argument("--look-height", type=float, default=0.40,
                     help="wrist camera: tip height above the board markers for the second look [m], 0 = no second look")
+parser.add_argument("--wrist-dx", type=float, default=0.0, help="wrist camera correction: added to the measured x [m]")
+parser.add_argument("--wrist-dy", type=float, default=0.0, help="wrist camera correction: added to the measured y [m]")
+parser.add_argument("--wrist-dz", type=float, default=0.0, help="wrist camera correction: added to the measured z [m]")
 parser.add_argument("--frames", type=int, default=10, help="images per camera to take the median over")
 parser.add_argument("--sim-offset", type=float, nargs=3, metavar=("DX", "DY", "DYAW_DEG"),
                     help="simulation only: move the simulated board by this, the model keeps the old pose")
@@ -69,7 +72,8 @@ while time.time() - t0 < 2.0:
 
 
 def localize(cameras, label):
-    seen = ah.collect(bot, C, cameras, bp.BOARD_BASE_IDS, args.real, frames=args.frames)
+    seen = ah.collect(bot, C, cameras, bp.BOARD_BASE_IDS, args.real, frames=args.frames,
+                      wrist_offset=[args.wrist_dx, args.wrist_dy, args.wrist_dz])
     print(f"{label}: markers {sorted(seen)} ({', '.join(cameras)})")
     r = ah.localize_board(C, seen)
     if r is None:

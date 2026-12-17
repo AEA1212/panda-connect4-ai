@@ -48,8 +48,11 @@ def diagonal_crossing(q):
     return x[:2] / x[2]
 
 
-def detect_world(bot, C, camera, ids, real, show=True):
-    """{id: world position} of the markers ids seen now by camera (C must be synced)."""
+def detect_world(bot, C, camera, ids, real, show=True, offset=None):
+    """{id: world position} of the markers ids seen now by camera (C must be synced).
+
+    offset: world correction (x, y, z) added to every position (fixed calibration error of the camera)
+    """
     rgb = np.asarray(bot.getImage(camera), dtype=np.uint8)
     bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
     corners, found, _ = DETECTOR.detectMarkers(bgr)
@@ -71,7 +74,7 @@ def detect_world(bot, C, camera, ids, real, show=True):
                 continue
             t = (p0 - T[:3, 3]) @ normal / (d @ normal)
             if t > 0:
-                out[i] = T[:3, 3] + t * d
+                out[i] = T[:3, 3] + t * d + (0 if offset is None else np.asarray(offset, float))
     if show:
         cv2.aruco.drawDetectedMarkers(bgr, corners, found)
         cv2.imshow(camera, bgr)
@@ -79,15 +82,19 @@ def detect_world(bot, C, camera, ids, real, show=True):
     return out
 
 
-def collect(bot, C, cameras, ids, real, frames=10, timeout=5.0):
-    """{id: median world position} over frames images of all cameras."""
+def collect(bot, C, cameras, ids, real, frames=10, timeout=5.0, wrist_offset=None):
+    """{id: median world position} over frames images of all cameras.
+
+    wrist_offset: world correction (x, y, z) of the wrist camera camera_0's positions
+    """
     samples = {}
     t0 = time.time()
     n = 0
     while n < frames and time.time() - t0 < timeout:
         bot.sync(C, 0.1)
         for cam in cameras:
-            for i, p in detect_world(bot, C, cam, ids, real).items():
+            for i, p in detect_world(bot, C, cam, ids, real,
+                                             offset=wrist_offset if cam == "camera_0" else None).items():
                 samples.setdefault(i, []).append(p)
         n += 1
     return {i: np.median(s, axis=0) for i, s in samples.items()}

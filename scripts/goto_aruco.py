@@ -33,9 +33,14 @@ parser.add_argument("--dict", default=bp.ARUCO_DICT, help=f"ArUco dictionary (de
 parser.add_argument("--offset", type=float, default=0.02, help="tip height above the marker [m] (default: 0.02)")
 parser.add_argument("--size", type=float, default=bp.ARUCO_SIZE, help=f"marker side [m] (default: {bp.ARUCO_SIZE})")
 parser.add_argument("--hover", type=float, default=0.15, help="wrist camera: tip height of the close look [m] (default: 0.15)")
+parser.add_argument("--wrist-dx", type=float, default=0.0, help="wrist camera correction: added to the measured x [m]")
+parser.add_argument("--wrist-dy", type=float, default=0.0, help="wrist camera correction: added to the measured y [m]")
+parser.add_argument("--wrist-dz", type=float, default=0.0, help="wrist camera correction: added to the measured z [m]")
 parser.add_argument("--frames", type=int, default=10, help="images to average the marker position over")
 parser.add_argument("--timeout", type=float, default=10.0, help="seconds to look for the marker")
 args = parser.parse_args()
+# fixed correction of the wrist camera measurements (world, m), e.g. from its calibration error
+correction = np.array([args.wrist_dx, args.wrist_dy, args.wrist_dz]) if args.camera == "camera_0" else np.zeros(3)
 
 C = load_scene(real=args.real)
 q_home = C.getJointState()
@@ -70,10 +75,10 @@ if plane is None:
 def intrinsics(shape):
     """K and distortion of the camera, scaled from the calibrated resolution to the image size."""
     a = cam.getAttributes()
-    if "fxycxy" in a and args.real:
+    if "fxycxy" in a:  # the simulation renders with these too (without distortion)
         fx, fy, cx, cy = a["fxycxy"]
-        dist = np.array(a.get("distortion", [0] * 5), float)
-    else:  # simulation renders with focalLength (in image heights), principal point at the centre
+        dist = np.array(a.get("distortion", [0] * 5), float) if args.real else np.zeros(5)
+    else:  # focalLength (in image heights), principal point at the centre
         fx = fy = a["focalLength"] * cam_h
         cx, cy = cam_w / 2, cam_h / 2
         dist = np.zeros(5)
@@ -107,7 +112,7 @@ def marker_position():
     K, dist = intrinsics(rgb.shape)
     T = cam.getTransform()  # camera pose now (C is synced: the wrist camera moves with the arm)
     ok, _, tvec = cv2.solvePnP(obj, q, K, dist, flags=cv2.SOLVEPNP_IPPE_SQUARE)
-    p_pnp = T[:3, :3] @ tvec.ravel() + T[:3, 3] if ok else None
+    p_pnp = T[:3, :3] @ tvec.ravel() + T[:3, 3] + correction if ok else None
     if plane is None:
         return p_pnp, p_pnp
     c = cv2.undistortPoints(diagonal_crossing(q).reshape(1, 1, 2), K, dist).ravel()  # normalized image coords
@@ -117,7 +122,7 @@ def marker_position():
     t = (p0 - o) @ n / (d @ n)
     if t <= 0:
         return None
-    return o + t * d, p_pnp
+    return o + t * d + correction, p_pnp
 
 
 def detect(label):
