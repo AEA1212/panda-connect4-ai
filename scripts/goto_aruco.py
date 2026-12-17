@@ -1,7 +1,7 @@
 """Detect an ArUco marker and move the fingertips (tip frame) above it.
 
-The marker position comes from the camera's depth point cloud (median of the points inside
-the marker), so no marker size / intrinsics are needed here. The fingertips go to
+The marker position comes from solvePnP on the marker corners (known size --size, camera
+intrinsics from the scene), median over several images. The fingertips go to
 --offset (default 2 cm) above the marker centre along world z, gripper pointing down.
 
   python scripts/goto_aruco.py 12            # sim, wrist camera
@@ -28,6 +28,7 @@ parser.add_argument("--camera", default="camera_0", help="camera frame (default:
 parser.add_argument("--real", action="store_true", help="use the real robot / cameras instead of the simulation")
 parser.add_argument("--dict", default=bp.ARUCO_DICT, help=f"ArUco dictionary (default: {bp.ARUCO_DICT})")
 parser.add_argument("--offset", type=float, default=0.02, help="tip height above the marker [m] (default: 0.02)")
+parser.add_argument("--size", type=float, default=bp.ARUCO_SIZE, help=f"marker side [m] (default: {bp.ARUCO_SIZE})")
 parser.add_argument("--frames", type=int, default=10, help="images to average the marker position over")
 parser.add_argument("--timeout", type=float, default=10.0, help="seconds to look for the marker")
 args = parser.parse_args()
@@ -44,10 +45,35 @@ detector = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(getattr(cv2
                                    cv2.aruco.DetectorParameters())
 
 
+cam = C.getFrame(args.camera)
+cam_w, cam_h = cam.getAttributes().get("width", 848), cam.getAttributes().get("height", 480)
+# the camera frames use the OpenCV axes (x right, y down, z forward): checked in the simulation
+# the simulation renders the aruco_id quads with a white margin: the black square is ~3/4 of the quad
+half = (args.size if args.real else 0.75 * args.size) / 2
+obj = np.array([[-half, half, 0], [half, half, 0], [half, -half, 0], [-half, -half, 0]])  # TL TR BR BL
+
+
+def intrinsics(shape):
+    """K and distortion of the camera, scaled from the calibrated resolution to the image size."""
+    a = cam.getAttributes()
+    if "fxycxy" in a and args.real:
+        fx, fy, cx, cy = a["fxycxy"]
+        dist = np.array(a.get("distortion", [0] * 5), float)
+    else:  # simulation renders with focalLength (in image heights), principal point at the centre
+        fx = fy = a["focalLength"] * cam_h
+        cx, cy = cam_w / 2, cam_h / 2
+        dist = np.zeros(5)
+    s = shape[1] / cam_w
+    return np.array([[fx * s, 0, cx * s], [0, fy * s, cy * s], [0, 0, 1]]), dist
+
+
 def marker_position():
-    """World position of the marker centre in the current image, None if not seen (or no depth)."""
-    rgb, _, pts = bot.getImageDepthPcl(args.camera, globalCoordinates=True)
-    rgb, pts = np.asarray(rgb, dtype=np.uint8), np.asarray(pts)
+    """World position of the marker centre in the current image, None if not seen.
+
+    getImage only (getImageDepthPcl opens its own RealSense thread: device busy on the real robot);
+    the pose comes from solvePnP with the known marker size.
+    """
+    rgb = np.asarray(bot.getImage(args.camera), dtype=np.uint8)
     bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
     corners, ids, _ = detector.detectMarkers(bgr)
     cv2.aruco.drawDetectedMarkers(bgr, corners, ids)
@@ -55,14 +81,13 @@ def marker_position():
     cv2.waitKey(1)
     if ids is None or args.id not in ids.flatten():
         return None
-    quad = corners[list(ids.flatten()).index(args.id)].reshape(4, 2)
-    # shrink the polygon to its inner half: avoids depth bleeding at the marker edges
-    quad = quad.mean(0) + 0.5 * (quad - quad.mean(0))
-    mask = np.zeros(rgb.shape[:2], np.uint8)
-    cv2.fillConvexPoly(mask, np.round(quad).astype(np.int32), 1)
-    p = pts[mask.astype(bool)].reshape(-1, 3)
-    p = p[np.isfinite(p).all(1) & (np.linalg.norm(p, axis=1) > 1e-6)]  # drop missing depth
-    return np.median(p, axis=0) if len(p) else None
+    img_pts = corners[list(ids.flatten()).index(args.id)].reshape(4, 2).astype(np.float64)
+    K, dist = intrinsics(rgb.shape)
+    ok, _, tvec = cv2.solvePnP(obj, img_pts, K, dist, flags=cv2.SOLVEPNP_IPPE_SQUARE)
+    if not ok:
+        return None
+    T = cam.getTransform()  # camera pose now (C is synced: the wrist camera moves with the arm)
+    return T[:3, :3] @ (tvec.ravel()) + T[:3, 3]
 
 
 # let the camera settle
