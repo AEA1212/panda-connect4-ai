@@ -2,6 +2,10 @@ import matplotlib.pyplot as plt
 
 WIDTH = 7
 HEIGHT = 6
+# shifts to the 1st, 2nd and 3rd neighbour cell: horizontal, diagonal 1 (135), diagonal 2 (45)
+SH1, SH2, SH3 = HEIGHT + 1, 2 * (HEIGHT + 1), 3 * (HEIGHT + 1)
+SD1, SD2, SD3 = HEIGHT, 2 * HEIGHT, 3 * HEIGHT
+SA1, SA2, SA3 = HEIGHT + 2, 2 * (HEIGHT + 2), 3 * (HEIGHT + 2)
 
 
 class Position:
@@ -32,6 +36,7 @@ class Position:
 
         self.TOP = [(1 << (HEIGHT - 1)) << c * (HEIGHT + 1) for c in range(WIDTH)]
         self.BOTTOM = [1 << c * (HEIGHT + 1) for c in range(WIDTH)]
+        self.BOTTOM_MASK = sum(self.BOTTOM)  # bottom cell of every column (computed once, used at each node)
         self.COLUMN = [((1 << HEIGHT) - 1) << c * (HEIGHT + 1) for c in range(WIDTH)]
         self.BOARD = sum(self.BOTTOM) * ((1 << HEIGHT) - 1)  # all playable cells (without top bit)
 
@@ -40,7 +45,7 @@ class Position:
         self.num_played = 0  # total play() calls, not decreased by undo (for benchmarking)
 
     def key(self) -> int:
-        return self.current_position + self.mask + sum(self.BOTTOM)
+        return self.current_position + self.mask + self.BOTTOM_MASK
 
     def is_col_full(self, col: int) -> bool:
         return (self.mask & self.TOP[col]) != 0
@@ -98,38 +103,26 @@ class Position:
         return False
 
     def possible_cells(self) -> int:
-        return (self.mask + sum(self.BOTTOM)) & self.BOARD  # the lowest free cell of each non-full column
+        return (self.mask + self.BOTTOM_MASK) & self.BOARD  # the lowest free cell of each non-full column
 
     def compute_winning_position(self, position: int, mask: int) -> int:
         # vertical
         r = (position << 1) & (position << 2) & (position << 3)
 
-        # horizontal (check right)
-        p = (position << (HEIGHT + 1)) & (position << 2 * (HEIGHT + 1))  # 2 discs on one side
-        r |= p & (position << 3 * (HEIGHT + 1))  # and a third on the same side
-        r |= p & (position >> (HEIGHT + 1))  # or one on the other side
-        # horizontal (check left)
-        p = (position >> (HEIGHT + 1)) & (position >> 2 * (HEIGHT + 1))  # 2 discs on the other side
-        r |= p & (position << (HEIGHT + 1))  # and a third on the same side
-        r |= p & (position >> 3 * (HEIGHT + 1))  # or one on the other side
+        # horizontal
+        a, b = position << SH1, position >> SH1  # one disc on each side
+        r |= a & (position << SH2) & ((position << SH3) | b)  # 2 discs on one side (right) and a third on the same side or one on the other
+        r |= b & (position >> SH2) & (a | (position >> SH3))  # 2 discs on the other side (left) and a third on the same side or one on the other
 
-        # diagonal 1 (135) (check down-right)
-        p = (position << HEIGHT) & (position << 2 * HEIGHT)  # 2 discs on one side (down-right)
-        r |= p & (position << 3 * HEIGHT)  # and a third on the same side
-        r |= p & (position >> HEIGHT)  # or one on the other side
-        # horizontal (check up-left)
-        p = (position >> HEIGHT) & (position >> 2 * HEIGHT)  # 2 discs on the other side (up-left)
-        r |= p & (position << HEIGHT)  # and a third on the same side
-        r |= p & (position >> 3 * HEIGHT)  # or one on the other side
+        # diagonal 1 (135) (down-right / up-left)
+        a, b = position << SD1, position >> SD1
+        r |= a & (position << SD2) & ((position << SD3) | b)
+        r |= b & (position >> SD2) & (a | (position >> SD3))
 
-        # diagonal 2 (45) (check up-right)
-        p = (position << (HEIGHT + 2)) & (position << 2 * (HEIGHT + 2))  # 2 discs on one side (up-right)
-        r |= p & (position << 3 * (HEIGHT + 2))  # and a third on the same side
-        r |= p & (position >> (HEIGHT + 2))  # or one on the other side
-        # horizontal (check down-left)
-        p = (position >> (HEIGHT + 2)) & (position >> 2 * (HEIGHT + 2))  # 2 discs on the other side (down-left)
-        r |= p & (position << (HEIGHT + 2))  # and a third on the same side
-        r |= p & (position >> 3 * (HEIGHT + 2))  # or one on the other side
+        # diagonal 2 (45) (up-right / down-left)
+        a, b = position << SA1, position >> SA1
+        r |= a & (position << SA2) & ((position << SA3) | b)
+        r |= b & (position >> SA2) & (a | (position >> SA3))
 
         return r & (self.BOARD ^ mask)  # only empty cells
 
