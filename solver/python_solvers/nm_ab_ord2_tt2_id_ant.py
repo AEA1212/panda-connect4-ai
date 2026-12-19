@@ -1,5 +1,5 @@
 from solver.connect4_bitboard import Position
-from solver.transposition_table import TranspositionTable
+from solver.python_solvers.transposition_table2 import TranspositionTable
 
 TRANS_TABLE = None
 
@@ -12,8 +12,8 @@ def reset_trans_table() -> None:
         TRANS_TABLE.reset()
 
 
-def negamax_alpha_beta_order2_transtable_iterative_deepening_anticipate(p: Position) -> int:
-    # the table is not emptied here (64 MB takes ~35 ms): the caller decides with reset_trans_table()
+def nm_ab_ord2_tt2_id_ant(p: Position) -> int:
+    # the table is not emptied here (40 MB): the caller decides with reset_trans_table()
     if TRANS_TABLE is None:
         reset_trans_table()
 

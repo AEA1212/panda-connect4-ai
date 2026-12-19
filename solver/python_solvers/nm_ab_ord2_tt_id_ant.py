@@ -1,5 +1,5 @@
 from solver.connect4_bitboard import Position
-from solver.transposition_table import TranspositionTable
+from solver.python_solvers.transposition_table import TranspositionTable
 
 TRANS_TABLE = None
 
@@ -12,16 +12,20 @@ def reset_trans_table() -> None:
         TRANS_TABLE.reset()
 
 
-def negamax_alpha_beta_order_transtable_iterative_deepening(p: Position) -> int:
+def nm_ab_ord2_tt_id_ant(p: Position) -> int:
     # the table is not emptied here (64 MB takes ~35 ms): the caller decides with reset_trans_table()
     if TRANS_TABLE is None:
         reset_trans_table()
+
+    # _search assumes we cannot win with this move: check it once here
+    if p.can_win_next():
+        return p.get_discs_left()
 
     # bounds of the score
     lo = - (p.get_discs_left() - p.get_num_moves() % 2)  # immediate lose
     hi = p.get_discs_left()  # immediate win
 
-    # null window searches (Binary-Search combined with Alpha-Bera)
+    # null window searches (Binary-Search combined with Alpha-Beta)
     while lo < hi:
         med = lo + (hi - lo) // 2
         # most scores are near 0, so move to lo / 2 or hi / 2
@@ -38,14 +42,21 @@ def negamax_alpha_beta_order_transtable_iterative_deepening(p: Position) -> int:
 
 
 def _search(p: Position, alpha: int, beta: int) -> int:
-    # full board without returning from winning condition (draw)
-    if p.get_num_moves() == p.WIDTH * p.HEIGHT:
-        return 0  # draw
+    # we cannot win with this move (the caller only plays non losing moves, and the root is checked in solve)
+    next_moves = p.possible_non_losing_moves()
+    if next_moves == 0:
+        return - (p.get_discs_left() - p.get_num_moves() % 2)  # immediate lose
 
-    # winning move
-    for i in range(p.WIDTH):
-        if not p.is_col_full(i) and p.is_winning_move(i):
-            return p.get_discs_left()
+    # draw: 2 discs left and none of them wins
+    if p.get_num_moves() >= p.WIDTH * p.HEIGHT - 2:
+        return 0
+
+    # lower bound -> the opponent cannot win with their next disc, so the worst is losing to their disc after
+    min_score = - (p.get_discs_left() - p.get_num_moves() % 2)
+    if alpha < min_score:
+        alpha = min_score  # shrink the window, no need to search below the min
+        if alpha >= beta:
+            return alpha  # window is empty -> prune
 
     # upper bound -> we cannot win immediately, so the best possible is winning with our next move
     max_score = p.get_discs_left() - 1
@@ -60,11 +71,14 @@ def _search(p: Position, alpha: int, beta: int) -> int:
         if alpha >= beta:
             return beta  # window is empty -> prune
 
-    # try all possible moves
+    # try only the non losing moves
     # begin form the columns in the middle of the board, as they have often better chance
     column_order = [p.WIDTH // 2 + (1 - 2 * (i % 2)) * (i + 1) // 2 for i in range(p.WIDTH)]
-    for i in column_order:
-        if not p.is_col_full(i):
+    # begin with high score moves (that leads to the highest number of winning possiblities)
+    moves = [(i, p.move_score(next_moves & p.COLUMN[i])) for i in column_order if next_moves & p.COLUMN[i]]
+    moves.sort(key=lambda m: m[1], reverse=True)
+    for i,_ in moves:
+        if next_moves & p.COLUMN[i]:
             p.play(i)
             score = - _search(p, -beta, -alpha)
             p.undo()

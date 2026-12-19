@@ -1,7 +1,7 @@
 from solver.connect4 import Position
 
 
-def negamax_alpha_beta(p: Position, alpha: int = Position.MIN_SCORE, beta: int = Position.MAX_SCORE) -> int:
+def nm_ab(p: Position, alpha: int = Position.MIN_SCORE, beta: int = Position.MAX_SCORE) -> int:
     # full board without returning from winning condition (draw)
     if p.get_num_moves() == p.WIDTH * p.HEIGHT:
         return 0  # draw
@@ -22,7 +22,7 @@ def negamax_alpha_beta(p: Position, alpha: int = Position.MIN_SCORE, beta: int =
     for i in range(p.WIDTH):
         if not p.is_col_full(i):
             p.play(i)
-            score = - negamax_alpha_beta(p, -beta, -alpha)
+            score = - nm_ab(p, -beta, -alpha)
             p.undo()
             if score >= beta:
                 return score  # prune if we find a possible move better than what we were looking for

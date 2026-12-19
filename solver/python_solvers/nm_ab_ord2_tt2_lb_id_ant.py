@@ -1,7 +1,10 @@
 from solver.connect4_bitboard import Position
-from solver.transposition_table2 import TranspositionTable
+from solver.python_solvers.transposition_table2 import TranspositionTable
 
 TRANS_TABLE = None
+# lower bounds are stored as score + LOWER_OFFSET, so they come after the upper bounds (1 .. MAX - MIN + 1)
+# and are never 0: MIN + LOWER_OFFSET = MAX - MIN + 2 (38) .. MAX + LOWER_OFFSET = 2 MAX - 2 MIN + 2 (74), fits 8 bits
+LOWER_OFFSET = Position.MAX_SCORE - 2 * Position.MIN_SCORE + 2
 
 
 def reset_trans_table() -> None:
@@ -12,7 +15,7 @@ def reset_trans_table() -> None:
         TRANS_TABLE.reset()
 
 
-def negamax_alpha_beta_order2_transtable2_iterative_deepening_anticipate(p: Position) -> int:
+def nm_ab_ord2_tt2_lb_id_ant(p: Position) -> int:
     # the table is not emptied here (40 MB): the caller decides with reset_trans_table()
     if TRANS_TABLE is None:
         reset_trans_table()
@@ -61,9 +64,17 @@ def _search(p: Position, alpha: int, beta: int) -> int:
     # upper bound -> we cannot win immediately, so the best possible is winning with our next move
     max_score = p.get_discs_left() - 1
 
-    # keep the tighter upper bound
+    # the table stores an upper bound (1 .. MAX - MIN + 1) or a lower bound (above, see LOWER_OFFSET)
     val = TRANS_TABLE.get(p.key())
-    if val != 0:
+    if val > p.MAX_SCORE - p.MIN_SCORE + 1:
+        # lower bound -> shrink the window from below
+        min_score = val - LOWER_OFFSET
+        if alpha < min_score:
+            alpha = min_score
+            if alpha >= beta:
+                return alpha  # window is empty -> prune
+    elif val != 0:
+        # keep the tighter upper bound
         max_score = min(max_score, val + p.MIN_SCORE - 1)
 
     if beta > max_score:
@@ -83,6 +94,8 @@ def _search(p: Position, alpha: int, beta: int) -> int:
             score = - _search(p, -beta, -alpha)
             p.undo()
             if score >= beta:
+                # score is a lower bound of the position's score; store it after the upper bounds range
+                TRANS_TABLE.put(p.key(), score + LOWER_OFFSET)
                 return score  # prune if we find a possible move better than what we were looking for
             if score > alpha:
                 alpha = score  # reduce the [alpha;beta] window for next exploration

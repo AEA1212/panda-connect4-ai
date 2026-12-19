@@ -11,6 +11,8 @@ __pycache__/
 
 # C extensions
 *.so
+# compiled search of solver/connect4_solver.py: committed so it runs on other Linux machines without a compiler
+!solver/libsolver.so
 
 # Distribution / packaging
 .Python

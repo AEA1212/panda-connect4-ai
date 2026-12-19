@@ -1,7 +1,7 @@
 from solver.connect4 import Position
 
 
-def negamax(p: Position) -> int:
+def nm(p: Position) -> int:
     # full board without returning from winning condition (draw)
     if p.get_num_moves() == p.WIDTH * p.HEIGHT:
         return 0  # draw
@@ -16,7 +16,7 @@ def negamax(p: Position) -> int:
     for i in range(p.WIDTH):
         if not p.is_col_full(i):
             p.play(i)
-            score = - negamax(p)
+            score = - nm(p)
             p.undo()
             if score > best_score:
                 best_score = score

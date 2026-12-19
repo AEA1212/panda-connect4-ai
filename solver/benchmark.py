@@ -3,28 +3,24 @@ import time
 from pathlib import Path
 
 from solver import connect4, connect4_bitboard
-from solver.negamax import negamax
-from solver.negamax_alpha_beta import negamax_alpha_beta
-from solver.negamax_alpha_beta_order import negamax_alpha_beta_order
-from solver.negamax_alpha_beta_order_transtable import negamax_alpha_beta_order_transtable, reset_trans_table
-from solver import negamax_alpha_beta_order_transtable_iterative_deepening as id_solver
-from solver.negamax_alpha_beta_order_transtable_iterative_deepening import \
-    negamax_alpha_beta_order_transtable_iterative_deepening
-from solver import negamax_alpha_beta_order_transtable_iterative_deepening_anticipate as anticipate_solver
-from solver.negamax_alpha_beta_order_transtable_iterative_deepening_anticipate import \
-    negamax_alpha_beta_order_transtable_iterative_deepening_anticipate
-from solver import negamax_alpha_beta_order2_transtable_iterative_deepening_anticipate as bo_solver
-from solver.negamax_alpha_beta_order2_transtable_iterative_deepening_anticipate import \
-    negamax_alpha_beta_order2_transtable_iterative_deepening_anticipate
-from solver import negamax_alpha_beta_order2_transtable2_iterative_deepening_anticipate as tt2_solver
-from solver.negamax_alpha_beta_order2_transtable2_iterative_deepening_anticipate import \
-    negamax_alpha_beta_order2_transtable2_iterative_deepening_anticipate
-from solver import negamax_alpha_beta_order2_transtable2_lowerbound_iterative_deepening_anticipate as lb_solver
-from solver.negamax_alpha_beta_order2_transtable2_lowerbound_iterative_deepening_anticipate import \
-    negamax_alpha_beta_order2_transtable2_lowerbound_iterative_deepening_anticipate
-from solver import negamax_alpha_beta_order2_transtable2_lowerbound_etc_iterative_deepening_anticipate as etc_solver
-from solver.negamax_alpha_beta_order2_transtable2_lowerbound_etc_iterative_deepening_anticipate import \
-    negamax_alpha_beta_order2_transtable2_lowerbound_etc_iterative_deepening_anticipate
+from solver.python_solvers.nm import nm
+from solver.python_solvers.nm_ab import nm_ab
+from solver.python_solvers.nm_ab_ord import nm_ab_ord
+from solver.python_solvers.nm_ab_ord_tt import nm_ab_ord_tt, reset_trans_table
+from solver.python_solvers import nm_ab_ord_tt_id as id_solver
+from solver.python_solvers.nm_ab_ord_tt_id import nm_ab_ord_tt_id
+from solver.python_solvers import nm_ab_ord_tt_id_ant as anticipate_solver
+from solver.python_solvers.nm_ab_ord_tt_id_ant import nm_ab_ord_tt_id_ant
+from solver.python_solvers import nm_ab_ord2_tt_id_ant as bo_solver
+from solver.python_solvers.nm_ab_ord2_tt_id_ant import nm_ab_ord2_tt_id_ant
+from solver.python_solvers import nm_ab_ord2_tt2_id_ant as tt2_solver
+from solver.python_solvers.nm_ab_ord2_tt2_id_ant import nm_ab_ord2_tt2_id_ant
+from solver.python_solvers import nm_ab_ord2_tt2_lb_id_ant as lb_solver
+from solver.python_solvers.nm_ab_ord2_tt2_lb_id_ant import nm_ab_ord2_tt2_lb_id_ant
+from solver.python_solvers import nm_ab_ord2_tt2_lb_etc_id_ant as etc_solver
+from solver.python_solvers.nm_ab_ord2_tt2_lb_etc_id_ant import nm_ab_ord2_tt2_lb_etc_id_ant
+from solver import connect4_solver as best_solver  # compiled (C) search + shared table
+from solver.connect4_solver import solve
 
 HERE = Path(__file__).parent
 DATASET = HERE / "dataset"
@@ -40,24 +36,25 @@ Test_L1_R3 = DATASET / "Test_L1_R3"  # begin-hard
 Test_All = [Test_L3_R1, Test_L2_R1, Test_L2_R2, Test_L1_R1, Test_L1_R2, Test_L1_R3]
 
 Benchmark_Files = Test_All
-Benchmark_Methods = [negamax_alpha_beta_order2_transtable2_lowerbound_etc_iterative_deepening_anticipate,
-                     negamax_alpha_beta_order2_transtable2_lowerbound_iterative_deepening_anticipate]
-Bitboard_Only = {negamax_alpha_beta_order_transtable, negamax_alpha_beta_order_transtable_iterative_deepening,
-                 negamax_alpha_beta_order_transtable_iterative_deepening_anticipate,
-                 negamax_alpha_beta_order2_transtable_iterative_deepening_anticipate,
-                 negamax_alpha_beta_order2_transtable2_iterative_deepening_anticipate,
-                 negamax_alpha_beta_order2_transtable2_lowerbound_iterative_deepening_anticipate,
-                 negamax_alpha_beta_order2_transtable2_lowerbound_etc_iterative_deepening_anticipate}  # need Position.key(), so skipped for array impl
-Method_Reset = {negamax_alpha_beta_order_transtable: reset_trans_table,
-                negamax_alpha_beta_order_transtable_iterative_deepening: id_solver.reset_trans_table,
-                negamax_alpha_beta_order_transtable_iterative_deepening_anticipate: anticipate_solver.reset_trans_table,
-                negamax_alpha_beta_order2_transtable_iterative_deepening_anticipate: bo_solver.reset_trans_table,
-                negamax_alpha_beta_order2_transtable2_iterative_deepening_anticipate: tt2_solver.reset_trans_table,
-                negamax_alpha_beta_order2_transtable2_lowerbound_iterative_deepening_anticipate: lb_solver.reset_trans_table,
-                negamax_alpha_beta_order2_transtable2_lowerbound_etc_iterative_deepening_anticipate: etc_solver.reset_trans_table}  # run before each position, not timed (as Pons)
+Benchmark_Methods = [solve]
+Bitboard_Only = {nm_ab_ord_tt, nm_ab_ord_tt_id,
+                 nm_ab_ord_tt_id_ant,
+                 nm_ab_ord2_tt_id_ant,
+                 nm_ab_ord2_tt2_id_ant,
+                 nm_ab_ord2_tt2_lb_id_ant,
+                 nm_ab_ord2_tt2_lb_etc_id_ant,
+                 solve}  # need Position.key(), so skipped for array impl
+Method_Reset = {nm_ab_ord_tt: reset_trans_table,
+                nm_ab_ord_tt_id: id_solver.reset_trans_table,
+                nm_ab_ord_tt_id_ant: anticipate_solver.reset_trans_table,
+                nm_ab_ord2_tt_id_ant: bo_solver.reset_trans_table,
+                nm_ab_ord2_tt2_id_ant: tt2_solver.reset_trans_table,
+                nm_ab_ord2_tt2_lb_id_ant: lb_solver.reset_trans_table,
+                nm_ab_ord2_tt2_lb_etc_id_ant: etc_solver.reset_trans_table,
+                solve: best_solver.reset}  # run before each position, not timed (as Pons)
 Benchmark_Impls = {"array": connect4.Position, "bitboard": connect4_bitboard.Position}  # Position classes to compare
-Max_Positions = 10  # None for all
-Timeout = 10  # seconds per position, None for no limit
+Max_Positions = None  # None for all
+Timeout = None  # seconds per position, None for no limit
 
 
 def _on_timeout(signum, frame):

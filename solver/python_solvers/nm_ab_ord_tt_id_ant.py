@@ -1,10 +1,7 @@
 from solver.connect4_bitboard import Position
-from solver.transposition_table2 import TranspositionTable
+from solver.python_solvers.transposition_table import TranspositionTable
 
 TRANS_TABLE = None
-# lower bounds are stored as score + LOWER_OFFSET, so they come after the upper bounds (1 .. MAX - MIN + 1)
-# and are never 0: MIN + LOWER_OFFSET = MAX - MIN + 2 (38) .. MAX + LOWER_OFFSET = 2 MAX - 2 MIN + 2 (74), fits 8 bits
-LOWER_OFFSET = Position.MAX_SCORE - 2 * Position.MIN_SCORE + 2
 
 
 def reset_trans_table() -> None:
@@ -15,8 +12,8 @@ def reset_trans_table() -> None:
         TRANS_TABLE.reset()
 
 
-def negamax_alpha_beta_order2_transtable2_lowerbound_iterative_deepening_anticipate(p: Position) -> int:
-    # the table is not emptied here (40 MB): the caller decides with reset_trans_table()
+def nm_ab_ord_tt_id_ant(p: Position) -> int:
+    # the table is not emptied here (64 MB takes ~35 ms): the caller decides with reset_trans_table()
     if TRANS_TABLE is None:
         reset_trans_table()
 
@@ -64,17 +61,9 @@ def _search(p: Position, alpha: int, beta: int) -> int:
     # upper bound -> we cannot win immediately, so the best possible is winning with our next move
     max_score = p.get_discs_left() - 1
 
-    # the table stores an upper bound (1 .. MAX - MIN + 1) or a lower bound (above, see LOWER_OFFSET)
+    # keep the tighter upper bound
     val = TRANS_TABLE.get(p.key())
-    if val > p.MAX_SCORE - p.MIN_SCORE + 1:
-        # lower bound -> shrink the window from below
-        min_score = val - LOWER_OFFSET
-        if alpha < min_score:
-            alpha = min_score
-            if alpha >= beta:
-                return alpha  # window is empty -> prune
-    elif val != 0:
-        # keep the tighter upper bound
+    if val != 0:
         max_score = min(max_score, val + p.MIN_SCORE - 1)
 
     if beta > max_score:
@@ -85,17 +74,12 @@ def _search(p: Position, alpha: int, beta: int) -> int:
     # try only the non losing moves
     # begin form the columns in the middle of the board, as they have often better chance
     column_order = [p.WIDTH // 2 + (1 - 2 * (i % 2)) * (i + 1) // 2 for i in range(p.WIDTH)]
-    # begin with high score moves (that leads to the highest number of winning possiblities)
-    moves = [(i, p.move_score(next_moves & p.COLUMN[i])) for i in column_order if next_moves & p.COLUMN[i]]
-    moves.sort(key=lambda m: m[1], reverse=True)
-    for i,_ in moves:
+    for i in column_order:
         if next_moves & p.COLUMN[i]:
             p.play(i)
             score = - _search(p, -beta, -alpha)
             p.undo()
             if score >= beta:
-                # score is a lower bound of the position's score; store it after the upper bounds range
-                TRANS_TABLE.put(p.key(), score + LOWER_OFFSET)
                 return score  # prune if we find a possible move better than what we were looking for
             if score > alpha:
                 alpha = score  # reduce the [alpha;beta] window for next exploration

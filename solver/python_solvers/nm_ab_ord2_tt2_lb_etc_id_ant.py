@@ -1,7 +1,7 @@
 from operator import itemgetter
 
 from solver.connect4_bitboard import Position
-from solver.transposition_table2 import TranspositionTable
+from solver.python_solvers.transposition_table2 import TranspositionTable
 
 TRANS_TABLE = None
 # lower bounds are stored as score + LOWER_OFFSET, so they come after the upper bounds (1 .. MAX - MIN + 1)
@@ -20,7 +20,7 @@ def reset_trans_table() -> None:
         TRANS_TABLE.reset()
 
 
-def negamax_alpha_beta_order2_transtable2_lowerbound_etc_iterative_deepening_anticipate(p: Position) -> int:
+def nm_ab_ord2_tt2_lb_etc_id_ant(p: Position) -> int:
     # the table is not emptied here (40 MB): the caller decides with reset_trans_table()
     if TRANS_TABLE is None:
         reset_trans_table()
