@@ -1,4 +1,6 @@
 import ctypes
+import math
+import random
 from pathlib import Path
 
 import numpy as np
@@ -76,3 +78,22 @@ def best_move(p: Position) -> int:
     """Column with the best score (center first on equal scores)."""
     scores = analyze(p)
     return max((c for c in COLUMN_ORDER if scores[c] is not None), key=lambda c: scores[c])
+
+
+# softmax temperature of each level: higher -> weaker moves are chosen more often (3 = perfect, no sampling)
+LEVEL_TEMPERATURE = {1: 6.0, 2: 2.0}
+
+
+def sample_move(p: Position, level: int, rng: random.Random | None = None) -> int:
+    """Column for a difficulty level, 1 (easy), 2 (middle) or 3 (perfect, as best_move).
+
+    Levels 1 and 2 sample a column with probability ~ exp((score - best score) / temperature), so better moves
+    are more likely but weaker ones are sometimes played; a clearly winning move stays very likely even at level 1.
+    """
+    if level == 3:
+        return best_move(p)
+    scores = analyze(p)
+    cols = [c for c in COLUMN_ORDER if scores[c] is not None]
+    best = max(scores[c] for c in cols)
+    weights = [math.exp((scores[c] - best) / LEVEL_TEMPERATURE[level]) for c in cols]
+    return (rng or random).choices(cols, weights=weights)[0]
