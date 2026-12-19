@@ -1,7 +1,6 @@
 # Python .gitignore - common patterns
 
-#solvers' datasets and results
-solver/dataset
+#solvers' results
 solver/results
 
 # Byte-compiled / optimized
@@ -11,6 +10,8 @@ __pycache__/
 
 # C extensions
 *.so
+# compiled search of solver/connect4_solver.py: committed so it runs on other Linux machines without a compiler
+!solver/libsolver.so
 
 # Distribution / packaging
 .Python

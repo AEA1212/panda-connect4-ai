@@ -1,0 +1,32 @@
+from solver.connect4 import Position
+
+
+def nm_ab(p: Position, alpha: int = Position.MIN_SCORE, beta: int = Position.MAX_SCORE) -> int:
+    # full board without returning from winning condition (draw)
+    if p.get_num_moves() == p.WIDTH * p.HEIGHT:
+        return 0  # draw
+
+    # winning move
+    for i in range(p.WIDTH):
+        if not p.is_col_full(i) and p.is_winning_move(i):
+            return p.get_discs_left()
+
+    # upper bound -> we cannot win immediately, so the best possible is winning with our next move
+    max_score = p.get_discs_left() - 1
+    if beta > max_score:
+        beta = max_score  # shrink the window, no need to search above the max
+        if alpha >= beta:
+            return beta  # window is empty -> prune
+
+    # try all possible moves
+    for i in range(p.WIDTH):
+        if not p.is_col_full(i):
+            p.play(i)
+            score = - nm_ab(p, -beta, -alpha)
+            p.undo()
+            if score >= beta:
+                return score  # prune if we find a possible move better than what we were looking for
+            if score > alpha:
+                alpha = score  # reduce the [alpha;beta] window for next exploration
+
+    return alpha
