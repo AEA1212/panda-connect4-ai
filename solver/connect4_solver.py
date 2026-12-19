@@ -1,6 +1,8 @@
 import ctypes
 from pathlib import Path
 
+import numpy as np
+
 from solver.connect4_bitboard import Position
 
 # native build (make) if there is one, else the portable build (make portable, committed)
@@ -11,16 +13,43 @@ _LIB.c4_solve.restype = ctypes.c_int
 _LIB.c4_reset.argtypes = []
 _LIB.c4_reset.restype = None
 
+# opening book: exact scores of all positions with up to BOOK_DEPTH moves
+BOOK_DEPTH = 12
+_BOOK_PATH = Path(__file__).parent / f"book_{BOOK_DEPTH}.bin"
+_BOOK = np.memmap(_BOOK_PATH, dtype="<u8", mode="r") if _BOOK_PATH.exists() else None
+
 # center columns first (to choose between equal scores)
 COLUMN_ORDER = [Position.WIDTH // 2 + (1 - 2 * (i % 2)) * (i + 1) // 2 for i in range(Position.WIDTH)]
 
 
-def solve(p: Position) -> int:
-    """Score of the position for the player to move (the table is kept for the next searches)."""
+def _mirror(bitboard: int) -> int:
+    h1 = Position.HEIGHT + 1  # bits per column
+    return sum(((bitboard >> c * h1) & ((1 << h1) - 1)) << (Position.WIDTH - 1 - c) * h1 for c in range(Position.WIDTH))
+
+
+def book_score(p: Position) -> int | None:
+    """Score from the opening book, None if the position is not in it (more than BOOK_DEPTH moves, or no book)."""
+    if _BOOK is None or p.num_moves > BOOK_DEPTH:
+        return None
+    key = min(p.key(), _mirror(p.current_position) + _mirror(p.mask) + p.BOTTOM_MASK)
+    i = int(np.searchsorted(_BOOK, np.uint64(key << 8)))  # first entry >= (key, score 0)
+    if i < len(_BOOK) and int(_BOOK[i]) >> 8 == key:
+        return (int(_BOOK[i]) & 0xFF) - 64
+    return None
+
+
+def search(p: Position) -> int:
+    """Score of the position by the compiled search (the table is kept for the next searches)."""
     played = ctypes.c_uint64(0)
     score = _LIB.c4_solve(p.current_position, p.mask, p.num_moves, ctypes.byref(played))
     p.num_played += played.value  # visited positions, counted as the Python solvers do (for benchmarking)
     return score
+
+
+def solve(p: Position) -> int:
+    """Score of the position for the player to move: opening book up to BOOK_DEPTH moves, else the search."""
+    score = book_score(p)
+    return search(p) if score is None else score
 
 
 def reset() -> None:

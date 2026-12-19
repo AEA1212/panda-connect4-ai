@@ -20,7 +20,7 @@ from solver.python_solvers.nm_ab_ord2_tt2_lb_id_ant import nm_ab_ord2_tt2_lb_id_
 from solver.python_solvers import nm_ab_ord2_tt2_lb_etc_id_ant as etc_solver
 from solver.python_solvers.nm_ab_ord2_tt2_lb_etc_id_ant import nm_ab_ord2_tt2_lb_etc_id_ant
 from solver import connect4_solver as best_solver  # compiled (C) search + shared table
-from solver.connect4_solver import solve
+from solver.connect4_solver import search  # the search only (not the opening book)
 
 HERE = Path(__file__).parent
 DATASET = HERE / "dataset"
@@ -36,14 +36,14 @@ Test_L1_R3 = DATASET / "Test_L1_R3"  # begin-hard
 Test_All = [Test_L3_R1, Test_L2_R1, Test_L2_R2, Test_L1_R1, Test_L1_R2, Test_L1_R3]
 
 Benchmark_Files = Test_All
-Benchmark_Methods = [solve]
+Benchmark_Methods = [search]
 Bitboard_Only = {nm_ab_ord_tt, nm_ab_ord_tt_id,
                  nm_ab_ord_tt_id_ant,
                  nm_ab_ord2_tt_id_ant,
                  nm_ab_ord2_tt2_id_ant,
                  nm_ab_ord2_tt2_lb_id_ant,
                  nm_ab_ord2_tt2_lb_etc_id_ant,
-                 solve}  # need Position.key(), so skipped for array impl
+                 search}  # need Position.key(), so skipped for array impl
 Method_Reset = {nm_ab_ord_tt: reset_trans_table,
                 nm_ab_ord_tt_id: id_solver.reset_trans_table,
                 nm_ab_ord_tt_id_ant: anticipate_solver.reset_trans_table,
@@ -51,7 +51,7 @@ Method_Reset = {nm_ab_ord_tt: reset_trans_table,
                 nm_ab_ord2_tt2_id_ant: tt2_solver.reset_trans_table,
                 nm_ab_ord2_tt2_lb_id_ant: lb_solver.reset_trans_table,
                 nm_ab_ord2_tt2_lb_etc_id_ant: etc_solver.reset_trans_table,
-                solve: best_solver.reset}  # run before each position, not timed (as Pons)
+                search: best_solver.reset}  # run before each position, not timed (as Pons)
 Benchmark_Impls = {"array": connect4.Position, "bitboard": connect4_bitboard.Position}  # Position classes to compare
 Max_Positions = None  # None for all
 Timeout = None  # seconds per position, None for no limit
