@@ -1,6 +1,6 @@
 CFLAGS = -O3 -shared -fPIC
 
-# make: optimized for this CPU (~8% faster here, may crash on another CPU -> not committed)
+# make: optimized for the CPU it is built on
 libsolver_native.so: solver.c
 	cc $(CFLAGS) -march=native -o $@ $<
 

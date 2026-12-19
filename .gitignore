@@ -1,7 +1,6 @@
 # Python .gitignore - common patterns
 
-#solvers' datasets and results
-solver/dataset
+#solvers' results
 solver/results
 
 # Byte-compiled / optimized
