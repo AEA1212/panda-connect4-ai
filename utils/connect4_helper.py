@@ -109,8 +109,8 @@ def goto_column(C, col, disc=None, info="column", grasp_axis=(0, 1, 0)):
     # holding a disc the gripper is already vertical (it must stay so: the disc is in the holder);
     # without one (e.g. from home) it turns vertical gradually instead of in the first step
     up_vertical = (0.0, 1.0) if disc is not None else (0.7, 1.0)
-    board_axis = (0, 1, 0)
-    turn = not np.allclose(np.abs(grasp_axis), board_axis)  # holder not along the board
+    board_axis = C.getFrame(bp.BOARD_FRAME).getRotationMatrix()[:, 1]  # across the slot (world y if not turned)
+    turn = not np.allclose(np.abs(grasp_axis), np.abs(board_axis))  # holder not along the board
     for name, target, line, vertical, axis_ik, axis_path in (
             ("up", [p_now[0], p_now[1], above[2]], True, up_vertical, grasp_axis, grasp_axis),
             ("over", above, False, (0.0, 1.0), board_axis, None if turn else board_axis),
