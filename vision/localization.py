@@ -6,19 +6,26 @@ import numpy as np
 from utils import board_params as bp
 from vision.camera import WRIST_CAMERA, get_image
 
-DICTIONARY = bp.ARUCO_DICT
 SIM_BLACK = 0.75  # the simulation renders the aruco_id quads with a white margin
 
-DETECTOR = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, DICTIONARY)),
+DETECTOR = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, bp.ARUCO_DICT)),
                                    cv2.aruco.DetectorParameters())
 
 
-def detect_markers(rgb, detector=DETECTOR):
-    """Detected ArUco markers: {id: corners (4 x 2: TL TR BR BL)}."""
-    corners, ids, _ = detector.detectMarkers(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
-    if ids is None:
-        return {}
-    return {int(i): c.reshape(4, 2).astype(np.float64) for c, i in zip(corners, ids.flatten())}
+def detect_markers(rgb, detector=DETECTOR, scales=(1,)):
+    """Detected ArUco markers: {id: corners (4 x 2: TL TR BR BL)}.
+
+    scales: also search the image upscaled by these factors (finds more small markers)
+    """
+    bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    out = {}
+    for s in scales:
+        img = bgr if s == 1 else cv2.resize(bgr, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC)
+        corners, ids, _ = detector.detectMarkers(img)
+        if ids is not None:
+            for c, i in zip(corners, ids.flatten()):
+                out.setdefault(int(i), (c.reshape(4, 2).astype(np.float64) + 0.5) / s - 0.5)  # back to scale 1
+    return out
 
 
 def marker_center(corners):
@@ -138,7 +145,7 @@ def fit_planar(model, measured):
     if np.linalg.det(R) < 0:
         Vt[1] *= -1
         R = Vt.T @ U.T
-    return R, cb - R @ ca
+    return R, measured_c - R @ model_c
 
 
 def planar_transform(dx, dy, dyaw):
