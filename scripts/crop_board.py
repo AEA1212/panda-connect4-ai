@@ -32,7 +32,7 @@ if args.real:
 
 board_ids = bp.BOARD_FRONT_IDS + bp.BOARD_BACK_IDS
 holder_ids = list(bp.HOLDER_ARUCO[args.color])
-STATE = "?.BY"  # text of UNKNOWN, EMPTY, BLACK, YELLOW (index: state + 1)
+STATE = ".BY"  # text of EMPTY, BLACK, YELLOW; not visible: ?
 
 
 def show(window, rgb):
@@ -78,14 +78,16 @@ while True:
         if crop is not None:
             crop = masking.flip_back(crop, side)
             cells, visible = masking.mask_board(crop)
-            state = encoding.encode_board(cells, visible)
-            report += ["".join(STATE[s + 1] for s in row) for row in state[::-1]]  # top row first
+            state = encoding.encode_board(cells)
+            report += ["".join(STATE[s] if v else "?" for s, v in zip(row, vis))
+                       for row, vis in zip(state[::-1], visible[::-1])]  # top row first
             show("board", crop)
             show("board cells", mosaic(cells[::-1].reshape(-1, *cells.shape[2:]), visible[::-1].ravel(), bp.COLS))
     crop = masking.crop_holder(C, holder, args.color)
     if crop is not None:
         slots, visible = masking.mask_holder(crop)
-        report.append("holder: " + "".join(STATE[s + 1] for s in encoding.encode_holder(slots, visible)))
+        discs = encoding.encode_holder(slots)
+        report.append("holder: " + "".join(("B" if d else ".") if v else "?" for d, v in zip(discs, visible)))
         show("holder", crop)
         show("holder slots", mosaic(slots, visible, bp.DISCS_PER_ROW))
 
