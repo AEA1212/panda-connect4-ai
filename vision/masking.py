@@ -122,20 +122,20 @@ def crop_holder(C, view, color):
 
 
 def patches(crop, centres, mask):
-    """Patches around the crop pixels centres, black outside mask; visible: the mask inside the image."""
+    """RGBA patches around the crop pixels centres, 0 outside mask; visible: the mask inside the image."""
     out, visible = [], []
     for u, v in centres:
         u0, v0 = int(u + 0.5) - PATCH // 2, int(v + 0.5) - PATCH // 2
-        p = crop[v0:v0 + PATCH, u0:u0 + PATCH]
-        out.append(p[..., :3] * mask[..., None])
+        p = crop[v0:v0 + PATCH, u0:u0 + PATCH] * mask[..., None]
+        out.append(p)
         visible.append(bool((p[..., 3][mask] == 255).all()))
     return np.array(out, np.uint8), np.array(visible)
 
 
 def mask_board(crop):
-    """One patch per cell of a front view crop (flip_back), black outside the hole.
+    """One RGBA patch per cell of a front view crop (flip_back), alpha 0 outside the hole.
 
-    Returns cells (ROWS x COLS x PATCH x PATCH x 3, row 0 = bottom) and visible (ROWS x COLS bool).
+    Returns cells (ROWS x COLS x PATCH x PATCH x 4, row 0 = bottom) and visible (ROWS x COLS bool).
     """
     x0, z1 = bp.column_x(0) - bp.COL_PITCH / 2 - MARGIN, bp.GRID_TOP + MARGIN  # top left (grid frame)
     centres = [((bp.column_x(col) - x0) * PX_PER_M, (z1 - bp.row_z(row)) * PX_PER_M)
@@ -143,13 +143,13 @@ def mask_board(crop):
     r = np.arange(PATCH) - (PATCH - 1) / 2
     hole = np.hypot(*np.meshgrid(r, r)) <= MASK * bp.HOLE_D / 2 * PX_PER_M
     cells, visible = patches(crop, centres, hole)
-    return cells.reshape(bp.ROWS, bp.COLS, PATCH, PATCH, 3), visible.reshape(bp.ROWS, bp.COLS)
+    return cells.reshape(bp.ROWS, bp.COLS, PATCH, PATCH, 4), visible.reshape(bp.ROWS, bp.COLS)
 
 
 def mask_holder(crop):
-    """One patch per slot of a holder crop, black outside the disc (from above: thickness x diameter).
+    """One RGBA patch per slot of a holder crop, alpha 0 outside the disc (from above: thickness x diameter).
 
-    Returns slots (N_DISCS x PATCH x PATCH x 3, numbered as holder_slot) and visible (N_DISCS bool).
+    Returns slots (N_DISCS x PATCH x PATCH x 4, numbered as holder_slot) and visible (N_DISCS bool).
     """
     x0, y1 = bp.DISC_X0 - bp.DISC_PITCH / 2 - MARGIN, bp.DISC_Y0 + bp.DISC_D / 2 + MARGIN  # top left (holder frame)
     centres = []

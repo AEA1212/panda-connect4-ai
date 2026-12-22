@@ -12,13 +12,14 @@ import robotic as ry
 from utils import board_params as bp
 from utils import connect4_helper as c4
 from utils.scene import load_scene
+from vision import encoding
 from vision import localization
 from vision import masking
 from vision.camera import WRIST_CAMERA, start_cameras
 
 parser = argparse.ArgumentParser(description="Crop board (side camera) and holder (wrist camera), show the patches.")
 parser.add_argument("--real", action="store_true", help="use the real robot / cameras instead of the simulation")
-parser.add_argument("--color", default="red", choices=list(bp.HOLDER_ARUCO), help="holder (default: red)")
+parser.add_argument("--color", default="black", choices=list(bp.HOLDER_ARUCO), help="holder (default: black)")
 parser.add_argument("--look-height", type=float, default=0.40, help="tip height above the holder [m] (default: 0.40)")
 args = parser.parse_args()
 
@@ -31,6 +32,7 @@ if args.real:
 
 board_ids = bp.BOARD_FRONT_IDS + bp.BOARD_BACK_IDS
 holder_ids = list(bp.HOLDER_ARUCO[args.color])
+STATE = "?.BY"  # text of UNKNOWN, EMPTY, BLACK, YELLOW (index: state + 1)
 
 
 def show(window, rgb):
@@ -67,24 +69,29 @@ while True:
     keys = [localization.show_markers(v.name, v.rgb, v.markers) for v in views + [holder]]
 
     board = masking.best_view(C, views, board_ids)
-    now = (f"board: {board.name}, skew {masking.skew(C, board, board_ids):.0f} deg" if board
-           else "board: no side camera sees 2 markers") + f" | holder markers: {sorted(i for i in holder_ids if i in holder.markers)}"
-    if now != last:  # print only changes
-        print(now)
-        last = now
+    report = [(f"board: {board.name}, skew {masking.skew(C, board, board_ids):.0f} deg" if board
+               else "board: no side camera sees 2 markers") +
+              f" | holder markers: {sorted(i for i in holder_ids if i in holder.markers)}"]
 
     if board is not None:
         crop, side = masking.crop_board(C, board)
         if crop is not None:
             crop = masking.flip_back(crop, side)
             cells, visible = masking.mask_board(crop)
+            state = encoding.encode_board(cells, visible)
+            report += ["".join(STATE[s + 1] for s in row) for row in state[::-1]]  # top row first
             show("board", crop)
-            show("board cells", mosaic(cells[::-1].reshape(-1, masking.PATCH, masking.PATCH, 3), visible[::-1].ravel(), bp.COLS))
+            show("board cells", mosaic(cells[::-1].reshape(-1, *cells.shape[2:]), visible[::-1].ravel(), bp.COLS))
     crop = masking.crop_holder(C, holder, args.color)
     if crop is not None:
         slots, visible = masking.mask_holder(crop)
+        report.append("holder: " + "".join(STATE[s + 1] for s in encoding.encode_holder(slots, visible)))
         show("holder", crop)
         show("holder slots", mosaic(slots, visible, bp.DISCS_PER_ROW))
+
+    if report != last:  # print only changes
+        print("\n".join(report) + "\n")
+        last = report
 
     if any(k in (ord("q"), 27) for k in keys) or cv2.waitKey(1) & 0xFF in (ord("q"), 27):
         break

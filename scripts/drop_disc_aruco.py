@@ -16,7 +16,7 @@ from vision import localization as lz
 from vision.camera import start_cameras
 
 parser = argparse.ArgumentParser(description="Localize holder and board by ArUco, then drop one disc.")
-parser.add_argument("color", nargs="?", default="red", choices=list(bp.HOLDER_ARUCO), help="holder (default: red)")
+parser.add_argument("color", nargs="?", default="black", choices=list(bp.HOLDER_ARUCO), help="holder (default: black)")
 parser.add_argument("k", nargs="?", type=int, default=0, choices=range(bp.N_DISCS), metavar="k",
                     help=f"disc in the holder, 0..{bp.N_DISCS - 1} (default: 0)")
 parser.add_argument("col", nargs="?", type=int, default=3, choices=range(bp.COLS), metavar="col",
