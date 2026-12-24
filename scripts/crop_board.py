@@ -9,9 +9,10 @@ import cv2
 import numpy as np
 import robotic as ry
 
+from solver.connect4 import Position
 from utils import board_params as bp
 from utils import connect4_helper as c4
-from utils.scene import load_scene
+from utils.scene import load_scene, set_board
 from vision import encoding
 from vision import localization
 from vision import masking
@@ -21,18 +22,32 @@ parser = argparse.ArgumentParser(description="Crop board (side camera) and holde
 parser.add_argument("--real", action="store_true", help="use the real robot / cameras instead of the simulation")
 parser.add_argument("--color", default="black", choices=list(bp.HOLDER_ARUCO), help="holder (default: black)")
 parser.add_argument("--look-height", type=float, default=0.40, help="tip height above the holder [m] (default: 0.40)")
+parser.add_argument("--state", help="simulation: board to start with.")
 args = parser.parse_args()
+
+state = None
+if args.state:
+    if args.real:
+        parser.error("--state only in the simulation")
+    rows = args.state.split("/")  # bottom first
+    if len(rows) > bp.ROWS or any(len(r) != bp.COLS or set(r) - set("012") for r in rows):
+        parser.error(f"--state: up to {bp.ROWS} rows of {bp.COLS} digits 0, 1, 2, joined by /")
+    rows += ["0" * bp.COLS] * (bp.ROWS - len(rows))
+    state = np.array([[int(ch) for ch in row] for row in rows])  # row 0 = bottom
+    if (np.diff((state > 0).astype(int), axis=0) > 0).any() or (state == 1).sum() > bp.N_DISCS:
+        parser.error(f"--state: a disc above an empty cell, or more than {bp.N_DISCS} black discs")
 
 C = load_scene(real=args.real)
 q_home = C.getJointState()
-bot = ry.BotOp(C, useRealRobot=args.real)
+if state is not None:
+    set_board(C, state, args.color)  # black discs from the holder, yellow ones added
+bot = ry.BotOp(C, useRealRobot=args.real)  # the simulation copies C
 
 if args.real:
     start_cameras(bot, C)
 
 board_ids = bp.BOARD_FRONT_IDS + bp.BOARD_BACK_IDS
 holder_ids = list(bp.HOLDER_ARUCO[args.color])
-STATE = ".BY"  # text of EMPTY, BLACK, YELLOW; not visible: ?
 
 
 def show(window, rgb):
@@ -61,6 +76,7 @@ if path is None:
 else:
     c4.execute(bot, C, path)
 
+print("board: X black, O yellow")
 last = None
 while True:
     bot.sync(C, 0.1)
@@ -78,9 +94,11 @@ while True:
         if crop is not None:
             crop = masking.flip_back(crop, side)
             cells, visible = masking.mask_board(crop)
-            state = encoding.encode_board(cells)
-            report += ["".join(STATE[s] if v else "?" for s, v in zip(row, vis))
-                       for row, vis in zip(state[::-1], visible[::-1])]  # top row first
+            position = Position()
+            position.board = encoding.encode_board(cells).T.tolist()  # board[col][row], as the solver
+            report.append(str(position))
+            if not visible.all():
+                report.append(f"not visible: {int((~visible).sum())} cells")
             show("board", crop)
             show("board cells", mosaic(cells[::-1].reshape(-1, *cells.shape[2:]), visible[::-1].ravel(), bp.COLS))
     crop = masking.crop_holder(C, holder, args.color)
