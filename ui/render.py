@@ -57,6 +57,12 @@ def column_at(x: int, y: int) -> int | None:
     return None
 
 
+def cell_at(x: int, y: int) -> tuple[int, int] | None:
+    """Board cell (col, row) under the pixel (x, y), None outside the board."""
+    col = column_at(x, y)
+    return None if col is None else (col, HEIGHT - 1 - (y - HEADER) // CELL)
+
+
 def cell_center(col: int, row: int) -> tuple[int, int]:
     return PAD + col * CELL + CELL // 2, HEADER + (HEIGHT - 1 - row) * CELL + CELL // 2
 
