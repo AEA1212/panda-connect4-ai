@@ -1,3 +1,5 @@
+import time
+
 import numpy as np
 import robotic as ry
 
@@ -17,6 +19,7 @@ INSERT_DEPTH = 0.002  # disc bottom below the grid top when it is released: the 
 
 MAX_JOINT_SPEED = 1.0  # rad/s, well below the Panda limits (~2.2 rad/s)
 MAX_JOINT_ACC = 5.0  # rad/s^2, well below the Panda limits (~10 rad/s^2)
+ARRIVED = 2e-3  # rad: the arm is at the end of a path (it lags behind its reference when the timing ends)
 
 
 def vertical_aligned_with_axis(komo, times, axis=(0, 1, 0), scale=1e1):
@@ -127,8 +130,8 @@ def goto_column(C, col, disc=None, info="column", grasp_axis=(0, 1, 0)):
     return tuple(paths)
 
 
-def execute(bot, C, path):
-    """Run a planned path and wait until it is done.
+def execute(bot, C, path, timeout=3.0):
+    """Run a planned path and wait until the arm is at its end (joints within ARRIVED, at most timeout s more).
 
     Timed so that no joint is faster than MAX_JOINT_SPEED or accelerates more than MAX_JOINT_ACC
     (too fast and the real Panda stops with a reflex error: red light).
@@ -139,6 +142,9 @@ def execute(bot, C, path):
     dt = max(dq / MAX_JOINT_SPEED, np.sqrt(ddq / MAX_JOINT_ACC))  # time between two waypoints
     bot.move(path, [dt * len(path)])
     bot.wait(C, forKeyPressed=False, forTimeToEnd=True)
+    t0 = time.time()  # the timing ended, the arm still lags (in the simulation ~0.03 rad: a disc released too high)
+    while np.abs(C.getJointState() - q[-1]).max() > ARRIVED and time.time() - t0 < timeout:
+        bot.sync(C, 0.05)
 
 
 def close_gripper(bot, C, disc=None, force=10.0):
