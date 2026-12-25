@@ -10,6 +10,10 @@ DISC_D = 0.030  # diameter
 DISC_T = 0.008  # thickness
 DISC_MASS = 0.006
 
+# disc colors
+BLACK_HSV = [((0, 0, 0), (179, 255, 12)), ((0, 0, 0), (179, 128, 60))]
+YELLOW_HSV = [((10, 100, 13), (40, 255, 255))]
+
 # grid (grid frame = cell A0 (bottom-left))
 COLS = 7
 ROWS = 6

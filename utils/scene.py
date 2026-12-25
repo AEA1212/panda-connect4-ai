@@ -1,9 +1,12 @@
+import numpy as np
 import robotic as ry
 
 from utils import ROOT
+from utils import board_params as bp
 
 SCENE = {"sim": ROOT / "calibration/scenes/single_right/scene_calib.yml",
          "real": ROOT / "calibration/scenes/single_right/scene_real.yml"}   # lab computer's calibration + our board
+YELLOW_RGB = [0.95, 0.8, 0.1]  # simulated human discs
 
 
 def load_scene(real=False) -> ry.Config:
@@ -15,3 +18,20 @@ def load_scene(real=False) -> ry.Config:
         if name in frame_names:
             C.delFrame(C.getFrame(name))
     return C
+
+
+def set_board(C, state, color="black"):
+    """Simulation: put discs in the board as state (ROWS x COLS, row 0 = bottom: 0 empty, 1 black, 2 yellow).
+    """
+    R = C.getFrame(bp.GRID_FRAME).getRotationMatrix() @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])  # disc axis: grid y
+    n_black = n_yellow = 0
+    for row, col in zip(*np.nonzero(state)):
+        if state[row, col] == 1:
+            f = C.getFrame(f"disc_{color}_{n_black}")
+            n_black += 1
+        else:
+            f = C.addFrame(f"disc_yellow_{n_yellow}")
+            f.setShape(ry.ST.cylinder, [bp.DISC_T, bp.DISC_D / 2]).setColor(YELLOW_RGB).setContact(1).setMass(bp.DISC_MASS)
+            n_yellow += 1
+        f.setPosition(bp.cell_center(C, col, row))
+        f.setRotationMatrix(R)
