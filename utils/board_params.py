@@ -82,12 +82,16 @@ N_DISCS = 2 * DISCS_PER_ROW  # per color
 
 # game
 ROBOT_COLOR = "black"  # the robot's holder and discs (the human plays yellow)
-LOOK_HEIGHT = 0.40  # wrist camera above the markers to localize the board / holder
+LOOK_HEIGHT = 0.40  # gripper above the markers to localize the board / holder (wrist camera looking down)
 STABLE = 3  # board reads in a row that agree on one new disc
 STABLE_OTHER = 15  # ... on any other change, before the board is corrected by hand
 UNSEEN = 30  # board reads without seeing the board, before asking
 ROBOT_TIMEOUT = 10.0  # seconds to see the robot's disc in the board, else it plays again
 ROBOT_TRIES = 2  # plays of one move before the board is corrected by hand
+
+# real robot corrections (the simulation is exact)
+WRIST_OFFSET = (0.0, 0.0)  # added to the wrist camera's marker positions (x, y)
+TABLE_Z = 0.010  # real table top above the calibrated one: the board, holder and discs set this much higher
 
 
 def _world(C, frame, p):

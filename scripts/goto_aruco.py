@@ -15,23 +15,20 @@ from utils.scene import load_scene
 from vision import localization as lz
 from vision.camera import WRIST_CAMERA, get_image, start_cameras
 
-parser = argparse.ArgumentParser(description="Move the fingertips above the ArUco marker with the given id.")
+parser = argparse.ArgumentParser(description="Move the gripper above the ArUco marker with the given id.")
 parser.add_argument("--id", type=int, default=26, help="ArUco marker id")
 parser.add_argument("--camera", default=WRIST_CAMERA, help=f"camera frame (default: {WRIST_CAMERA}, the wrist camera)")
 parser.add_argument("--real", action="store_true", help="use the real robot / cameras instead of the simulation")
 parser.add_argument("--dict", default=bp.ARUCO_DICT, help=f"ArUco dictionary (default: {bp.ARUCO_DICT})")
-parser.add_argument("--offset", type=float, default=0.02, help="tip height above the marker [m] (default: 0.02)")
+parser.add_argument("--offset", type=float, default=0.02, help="gripper height above the marker [m] (default: 0.02)")
 parser.add_argument("--size", type=float, default=bp.ARUCO_SIZE, help=f"marker side [m] (default: {bp.ARUCO_SIZE})")
 parser.add_argument("--hover", type=float, default=0.15,
-                    help="wrist camera: tip height of the close look [m] (default: 0.15)")
-parser.add_argument("--wrist-dx", type=float, default=0.0, help="wrist camera correction: added to the measured x [m]")
-parser.add_argument("--wrist-dy", type=float, default=0.0, help="wrist camera correction: added to the measured y [m]")
-parser.add_argument("--wrist-dz", type=float, default=0.0, help="wrist camera correction: added to the measured z [m]")
+                    help="wrist camera: gripper height of the close look [m] (default: 0.15)")
 parser.add_argument("--frames", type=int, default=10, help="images to average the marker position over")
 parser.add_argument("--timeout", type=float, default=10.0, help="seconds to look for the marker")
 args = parser.parse_args()
-# fixed correction of the wrist camera measurements (world, m), e.g. from its calibration error
-correction = np.array([args.wrist_dx, args.wrist_dy, args.wrist_dz]) if args.camera == WRIST_CAMERA else np.zeros(3)
+# fixed correction of the real wrist camera measurements (world, m), e.g. from its calibration error
+correction = np.array([*bp.WRIST_OFFSET, 0.0]) if args.camera == WRIST_CAMERA and args.real else np.zeros(3)
 
 C = load_scene(real=args.real)
 q_home = C.getJointState()
@@ -95,9 +92,9 @@ def detect(label):
     return p
 
 
-def go_to(tip_pos, label, line_xy=None):
-    """Move the fingertips to tip_pos, gripper pointing down; False if no path."""
-    q = c4.ik_vertical(C, np.asarray(tip_pos) + [0, 0, c4.FINGER_PAD_Z], info=label, axis=None)
+def go_to(pos, label, line_xy=None):
+    """Move the gripper to pos, pointing down; False if no path."""
+    q = c4.ik_vertical(C, pos, info=label, axis=None)
     path = c4.motion(C, q, vertical=(0.7, 1.0) if line_xy is None else (0.0, 1.0), line_xy=line_xy,
                      info=label, axis=None)
     if path is None:
@@ -128,10 +125,10 @@ if args.camera == WRIST_CAMERA and args.hover > args.offset:
             marker = m
             go_to(marker + [0, 0, args.hover], "re-centre")  # small move over the refined position
 
-tip_target = marker + [0, 0, args.offset]
-if go_to(tip_target, "down", line_xy=tip_target):
-    tip = C.getFrame(c4.GRIPPER).getPosition() - [0, 0, c4.FINGER_PAD_Z]
-    print(f"tip at {np.round(tip, 4)}, {np.round((tip - marker) * 1000, 1)} mm from the marker")
+target = marker + [0, 0, args.offset]
+if go_to(target, "down", line_xy=target):
+    gripper = C.getFrame(c4.GRIPPER).getPosition()
+    print(f"gripper at {np.round(gripper, 4)}, {np.round((gripper - marker) * 1000, 1)} mm from the marker")
 
 print("press q to go home")
 bot.wait(C, forKeyPressed=True, forTimeToEnd=False)
