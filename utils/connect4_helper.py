@@ -130,6 +130,29 @@ def goto_column(C, col, disc=None, info="column", grasp_axis=(0, 1, 0)):
     return tuple(paths)
 
 
+def out_of_reach(C, color, slots=(), board=True):
+    """The first board column (if board) or holder slot k of slots with no vertical IK at its grasp / release pose,
+    e.g. "board column 6"; None if all are in reach."""
+    if board:
+        axis = C.getFrame(bp.BOARD_FRAME).getRotationMatrix()[:, 1]
+        for col in range(bp.COLS):
+            drop = bp.column_top(C, col, bp.DISC_D / 2 - INSERT_DEPTH) + [0, 0, GRASP_Z]
+            if ik_vertical(C, drop, info="reach", axis=axis) is None:
+                return f"board column {col}"
+    for k in slots:
+        above = bp.holder_slot(C, color, k) + [0, 0, GRASP_Z + APPROACH]
+        if ik_vertical(C, above, info="reach", axis=bp.holder_axis(C, color)) is None:
+            return f"holder slot {k}"
+    return None
+
+
+def settle(bot, C, seconds):
+    """Keep C synced for seconds (the arm settles, the camera images catch up)."""
+    t0 = time.time()
+    while time.time() - t0 < seconds:
+        bot.sync(C, 0.1)
+
+
 def execute(bot, C, path, timeout=3.0):
     """Run a planned path and wait until the arm is at its end (joints within ARRIVED, at most timeout s more).
 
