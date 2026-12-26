@@ -80,6 +80,15 @@ DISC_ROW_PITCH = 0.035  # row 1 (discs 11..21) at y = DISC_Y0 - DISC_ROW_PITCH
 DISC_REST_Z = -0.0003  # seated disc center relative to the holder frame
 N_DISCS = 2 * DISCS_PER_ROW  # per color
 
+# game
+ROBOT_COLOR = "black"  # the robot's holder and discs (the human plays yellow)
+LOOK_HEIGHT = 0.40  # wrist camera above the markers to localize the board / holder
+STABLE = 3  # board reads in a row that agree on one new disc
+STABLE_OTHER = 15  # ... on any other change, before the board is corrected by hand
+UNSEEN = 30  # board reads without seeing the board, before asking
+ROBOT_TIMEOUT = 10.0  # seconds to see the robot's disc in the board, else it plays again
+ROBOT_TRIES = 2  # plays of one move before the board is corrected by hand
+
 
 def _world(C, frame, p):
     T = C.getFrame(frame).getTransform()
