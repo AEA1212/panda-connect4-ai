@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 
 from utils import board_params as bp
+from utils import connect4_helper as c4
 from vision.camera import WRIST_CAMERA, get_image
 
 SIM_BLACK = 0.75  # the simulation renders the aruco_id quads with a white margin
@@ -198,10 +199,26 @@ def holder_frames(C, color):
     return [bp.HOLDER_FRAMES[color]] + discs
 
 
-def localize_holder(C, color, measured):
-    """Move the holder frame of color to the holder markers in measured (>= 2), see localize.
+def localize_holder(C, color, measured, discs=None):
+    """Move the holder frame of color to the holder markers in measured (>= 2), see localize; the discs
+    ({frame: offset}, see disc_offsets) are put in its slots.
     """
-    return localize(C, list(bp.HOLDER_ARUCO[color]), measured, [bp.HOLDER_FRAMES[color]])
+    r = localize(C, list(bp.HOLDER_ARUCO[color]), measured, [bp.HOLDER_FRAMES[color]])
+    if r is not None and discs:
+        snap_discs(C, color, discs)
+    return r
+
+
+def look_above(bot, C, ids, height=bp.LOOK_HEIGHT):
+    """Wrist camera height above the middle of the markers ids, looking down; False if no path."""
+    centre = np.mean([marker_frames(C)[i].getPosition() for i in ids], axis=0)
+    q = c4.ik_vertical(C, centre + [0, 0, height + c4.FINGER_PAD_Z], info="look", axis=None)
+    path = c4.motion(C, q, vertical=(0.7, 1.0), info="look", axis=None)
+    if path is None:
+        return False
+    c4.execute(bot, C, path)
+    c4.settle(bot, C, 1.0)
+    return True
 
 
 def disc_offsets(C, color):
