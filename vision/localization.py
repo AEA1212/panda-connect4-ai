@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 
 from utils import board_params as bp
+from utils import connect4_helper as c4
 from vision.camera import WRIST_CAMERA, get_image
 
 SIM_BLACK = 0.75  # the simulation renders the aruco_id quads with a white margin
@@ -98,34 +99,29 @@ def pnp_position(cam, corners, size):
     return cam.T[:3, :3] @ tvec.ravel() + cam.position if ok else None
 
 
-def detect_world(bot, C, camera, ids, real, show=True, offset=None):
-    """{id: world position} of the markers ids seen now by camera (C must be synced).
-
-    offset: world correction (x, y, z) added to every position (fixed calibration error of the camera)
-    """
+def detect_world(bot, C, camera, ids, real, show=True):
+    """{id: world position} of the markers ids seen now by camera (C must be synced); those of the real wrist
+    camera corrected by WRIST_OFFSET."""
     rgb, cam = get_image(bot, C, camera, real)
     markers = detect_markers(rgb)
     out = marker_positions(cam, markers, C, ids)
 
-    if offset is not None:
-        out = {i: p + np.asarray(offset, float) for i, p in out.items()}
+    if real and camera == WRIST_CAMERA:
+        out = {i: p + [*bp.WRIST_OFFSET, 0.0] for i, p in out.items()}
 
     if show:
         show_markers(camera, rgb, markers, [marker_center(markers[i]) for i in out])
     return out
 
 
-def collect(bot, C, ids, real, frames=10, timeout=5.0, offset=None):
-    """{id: median world position} of the markers ids over frames images of the wrist camera.
-
-    offset: world correction (x, y, z) of the wrist camera's positions (fixed calibration error)
-    """
+def collect(bot, C, ids, real, frames=10, timeout=5.0):
+    """{id: median world position} of the markers ids over frames images of the wrist camera."""
     samples = {}
     t0 = time.time()
     n = 0
     while n < frames and time.time() - t0 < timeout:
         bot.sync(C, 0.1)
-        for i, p in detect_world(bot, C, WRIST_CAMERA, ids, real, offset=offset).items():
+        for i, p in detect_world(bot, C, WRIST_CAMERA, ids, real).items():
             samples.setdefault(i, []).append(p)
         n += 1
     return {i: np.median(s, axis=0) for i, s in samples.items()}
@@ -198,10 +194,26 @@ def holder_frames(C, color):
     return [bp.HOLDER_FRAMES[color]] + discs
 
 
-def localize_holder(C, color, measured):
-    """Move the holder frame of color to the holder markers in measured (>= 2), see localize.
+def localize_holder(C, color, measured, discs=None):
+    """Move the holder frame of color to the holder markers in measured (>= 2), see localize; the discs
+    ({frame: offset}, see disc_offsets) are put in its slots.
     """
-    return localize(C, list(bp.HOLDER_ARUCO[color]), measured, [bp.HOLDER_FRAMES[color]])
+    r = localize(C, list(bp.HOLDER_ARUCO[color]), measured, [bp.HOLDER_FRAMES[color]])
+    if r is not None and discs:
+        snap_discs(C, color, discs)
+    return r
+
+
+def look_above(bot, C, ids, height=bp.LOOK_HEIGHT):
+    """Gripper height above the middle of the markers ids, the wrist camera looking down; False if no path."""
+    centre = np.mean([marker_frames(C)[i].getPosition() for i in ids], axis=0)
+    q = c4.ik_vertical(C, centre + [0, 0, height], info="look", axis=None)
+    path = c4.motion(C, q, vertical=(0.7, 1.0), info="look", axis=None)
+    if path is None:
+        return False
+    c4.execute(bot, C, path)
+    c4.settle(bot, C, 1.0)
+    return True
 
 
 def disc_offsets(C, color):

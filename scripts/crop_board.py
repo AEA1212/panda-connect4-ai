@@ -1,6 +1,5 @@
 import argparse
 import sys
-import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -21,7 +20,6 @@ from vision.camera import WRIST_CAMERA, start_cameras
 parser = argparse.ArgumentParser(description="Crop board (side camera) and holder (wrist camera), show the patches.")
 parser.add_argument("--real", action="store_true", help="use the real robot / cameras instead of the simulation")
 parser.add_argument("--color", default="black", choices=list(bp.HOLDER_ARUCO), help="holder (default: black)")
-parser.add_argument("--look-height", type=float, default=0.40, help="tip height above the holder [m] (default: 0.40)")
 parser.add_argument("--state", help="simulation: board to start with.")
 args = parser.parse_args()
 
@@ -62,19 +60,10 @@ def mosaic(patches, visible, cols):
     return np.vstack([np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)])
 
 
-# let the cameras settle before going
-t0 = time.time()
-while time.time() - t0 < 2.0:
-    bot.sync(C, 0.1)
+c4.settle(bot, C, 2.0)  # let the cameras settle before going
 
-# wrist camera above the holder, looking down
-centre = np.mean([localization.marker_frames(C)[i].getPosition() for i in holder_ids], axis=0)
-q = c4.ik_vertical(C, centre + [0, 0, args.look_height + c4.FINGER_PAD_Z], info="look", axis=None)
-path = None if q is None else c4.motion(C, q, vertical=(0.7, 1.0), info="look", axis=None)
-if path is None:
+if not localization.look_above(bot, C, holder_ids):  # wrist camera above the holder, looking down
     print("no path above the holder: the wrist camera looks from here")
-else:
-    c4.execute(bot, C, path)
 
 print("board: X black, O yellow")
 last = None
