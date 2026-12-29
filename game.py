@@ -204,7 +204,7 @@ class Game:
         return "other", self.expected
 
     def human_turn(self):
-        return self.watch(encoding.YELLOW)
+        return self.watch(encoding.ORANGE)
 
     def correct(self, board):
         """The board corrected by hand in the window becomes the position; None if the window was closed."""

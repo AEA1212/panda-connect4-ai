@@ -5,11 +5,11 @@ from utils import board_params as bp
 from vision import masking
 from vision.camera import WRIST_CAMERA
 
-EMPTY, BLACK, YELLOW = 0, 1, 2  # cell state
+EMPTY, BLACK, ORANGE = 0, 1, 2  # cell state
 
 
 def classify_color(patch):
-    """BLACK or YELLOW disc, else EMPTY (the green plastic or the background) of an RGBA patch.
+    """BLACK or ORANGE disc, else EMPTY (the green plastic or the background) of an RGBA patch.
 
     By the median colour of its pixels (alpha > 0): robust to noise and to a few other pixels.
     The green plastic stays saturated in the shade, so it is never taken for black.
@@ -19,14 +19,14 @@ def classify_color(patch):
         return EMPTY
     median = np.median(patch[..., :3][inside], axis=0).astype(np.uint8)
     hsv = cv2.cvtColor(median.reshape(1, 1, 3), cv2.COLOR_RGB2HSV)
-    for state, ranges in ((BLACK, bp.BLACK_HSV), (YELLOW, bp.YELLOW_HSV)):
+    for state, ranges in ((BLACK, bp.BLACK_HSV), (ORANGE, bp.ORANGE_HSV)):
         if any(cv2.inRange(hsv, low, high)[0, 0] for low, high in ranges):
             return state
     return EMPTY
 
 
 def encode_board(cells):
-    """Board (ROWS x COLS, row 0 = bottom): EMPTY, BLACK or YELLOW; trust only the visible cells (mask_board)."""
+    """Board (ROWS x COLS, row 0 = bottom): EMPTY, BLACK or ORANGE; trust only the visible cells (mask_board)."""
     return np.array([[classify_color(c) for c in row] for row in cells])
 
 

@@ -17,14 +17,14 @@ BOARD_W, BOARD_H = WIDTH * CELL, HEIGHT * CELL
 IMG_W = PAD + BOARD_W + PAD + LOG_W + PAD
 IMG_H = HEADER + BOARD_H + FOOTER
 
-# colors (BGR) as in the scene: green board, black robot discs, yellow human discs
+# colors (BGR) as in the scene: green board, black robot discs, orange human discs
 BG = (238, 236, 232)
 BOARD = (51, 140, 26)  # scene grid color [0.1, 0.55, 0.2]
 BOARD_HOVER = (80, 170, 52)
 HOLE = (246, 246, 242)
 DISC = {  # role: (fill, highlight ring, outline)
     "robot": ((38, 34, 32), (78, 74, 72), (20, 18, 16)),
-    "human": ((24, 192, 247), (90, 220, 255), (10, 140, 196)),
+    "human": ((20, 125, 250), (100, 180, 255), (8, 85, 190)),
 }
 SAMPLED = (235, 105, 25)  # blue: cell chosen by the solver
 PLAYED = (40, 40, 225)  # red: last played cell

@@ -16,7 +16,7 @@ from utils import scene
 from vision import encoding
 from vision.camera import start_cameras
 
-NAMES = {encoding.BLACK: "black", encoding.YELLOW: "yellow"}
+NAMES = {encoding.BLACK: "black", encoding.ORANGE: "orange"}
 
 
 def typed_columns(p):
@@ -37,7 +37,7 @@ class TypedDiscs(game.Game):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for name in self.C.getFrameNames():  # their physics poses may rest in the table: no part in the planning
-            if name.startswith("disc_yellow"):
+            if name.startswith("disc_orange"):
                 self.C.getFrame(name).setContact(0)
 
     def put_discs(self, color):
@@ -50,7 +50,7 @@ class TypedDiscs(game.Game):
             heights[col] += 1
 
     def human_turn(self):
-        self.put_discs(encoding.YELLOW)
+        self.put_discs(encoding.ORANGE)
         return super().human_turn()
 
     def correct(self, board):
@@ -80,7 +80,7 @@ def main():
         if g.prepare(("board",)):
             while True:
                 robot_turn = (g.p.num_moves % 2 == 0) == g.robot_first
-                color = encoding.BLACK if robot_turn else encoding.YELLOW
+                color = encoding.BLACK if robot_turn else encoding.ORANGE
                 print(f"{NAMES[color]}'s move")
                 if not args.real:
                     g.put_discs(color)

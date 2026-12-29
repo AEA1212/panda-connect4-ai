@@ -38,7 +38,7 @@ if args.state:
 C = load_scene(real=args.real)
 q_home = C.getJointState()
 if state is not None:
-    set_board(C, state, args.color)  # black discs from the holder, yellow ones added
+    set_board(C, state, args.color)  # black discs from the holder, orange ones added
 bot = ry.BotOp(C, useRealRobot=args.real)  # the simulation copies C
 
 if args.real:
@@ -65,7 +65,7 @@ c4.settle(bot, C, 2.0)  # let the cameras settle before going
 if not localization.look_above(bot, C, holder_ids):  # wrist camera above the holder, looking down
     print("no path above the holder: the wrist camera looks from here")
 
-print("board: X black, O yellow")
+print("board: X black, O orange")
 last = None
 while True:
     bot.sync(C, 0.1)

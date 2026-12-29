@@ -12,7 +12,7 @@ DISC_MASS = 0.006
 
 # disc colors
 BLACK_HSV = [((0, 0, 0), (179, 255, 12)), ((0, 0, 0), (179, 128, 60))]
-YELLOW_HSV = [((10, 100, 13), (40, 255, 255))]
+ORANGE_HSV = [((3, 100, 13), (25, 255, 255))]
 
 # grid (grid frame = cell A0 (bottom-left))
 COLS = 7
@@ -81,7 +81,7 @@ DISC_REST_Z = -0.0003  # seated disc center relative to the holder frame
 N_DISCS = 2 * DISCS_PER_ROW  # per color
 
 # game
-ROBOT_COLOR = "black"  # the robot's holder and discs (the human plays yellow)
+ROBOT_COLOR = "black"  # the robot's holder and discs (the human plays orange)
 LOOK_HEIGHT = 0.40  # gripper above the markers to localize the board / holder (wrist camera looking down)
 STABLE = 3  # board reads in a row that agree on one new disc
 STABLE_OTHER = 15  # ... on any other change, before the board is corrected by hand

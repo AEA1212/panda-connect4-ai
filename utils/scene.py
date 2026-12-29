@@ -6,7 +6,7 @@ from utils import board_params as bp
 
 SCENE = {"sim": ROOT / "calibration/scenes/single_right/scene_calib.yml",
          "real": ROOT / "calibration/scenes/single_right/scene_real.yml"}   # lab computer's calibration + our board
-YELLOW_RGB = [0.95, 0.8, 0.1]  # simulated human discs
+ORANGE_RGB = [1.0, 0.45, 0.05]  # simulated human discs
 
 
 def load_scene(real=False) -> ry.Config:
@@ -25,12 +25,12 @@ def load_scene(real=False) -> ry.Config:
 
 
 def human_disc(C, i):
-    """Simulation: the human's yellow disc i (frame disc_yellow_<i>), added to C if not there yet."""
-    name = f"disc_yellow_{i}"
+    """Simulation: the human's orange disc i (frame disc_orange_<i>), added to C if not there yet."""
+    name = f"disc_orange_{i}"
     if name in C.getFrameNames():
         return C.getFrame(name)
     f = C.addFrame(name)
-    f.setShape(ry.ST.cylinder, [bp.DISC_T, bp.DISC_D / 2]).setColor(YELLOW_RGB).setContact(1).setMass(bp.DISC_MASS)
+    f.setShape(ry.ST.cylinder, [bp.DISC_T, bp.DISC_D / 2]).setColor(ORANGE_RGB).setContact(1).setMass(bp.DISC_MASS)
     return f
 
 
@@ -87,16 +87,16 @@ def fall_behind(bot, C, name, col):
 
 
 def take_out(bot, C, board):
-    """Simulation: the discs whose cell board (ROWS x COLS: 0 empty, 1 black, 2 yellow) has empty or of the other
+    """Simulation: the discs whose cell board (ROWS x COLS: 0 empty, 1 black, 2 orange) has empty or of the other
     color, onto the table, as the human does; their names."""
     table = C.getFrame(bp.GRID_FRAME).getPosition()[2] - bp.GRID_ABOVE_TABLE
     out = []
     for name in C.getFrameNames():
         cell = disc_cell(C, name) if name.startswith("disc_") else None
-        yellow = name.startswith("disc_yellow")
-        if cell is not None and board[cell[1], cell[0]] != (2 if yellow else 1):
+        orange = name.startswith("disc_orange")
+        if cell is not None and board[cell[1], cell[0]] != (2 if orange else 1):
             k = int(name.rsplit("_", 1)[1])
-            teleport(bot, C, name, [0.50 if yellow else 0.44, -0.5 + 0.04 * k, table + bp.DISC_T / 2, 1, 0, 0, 0])
+            teleport(bot, C, name, [0.50 if orange else 0.44, -0.5 + 0.04 * k, table + bp.DISC_T / 2, 1, 0, 0, 0])
             out.append(name)
     return out
 
@@ -120,14 +120,14 @@ def set_poses(C, poses, bot=None):
 
 
 def set_board(C, state, color="black"):
-    """Simulation: put discs in the board as state (ROWS x COLS, row 0 = bottom: 0 empty, 1 black, 2 yellow).
+    """Simulation: put discs in the board as state (ROWS x COLS, row 0 = bottom: 0 empty, 1 black, 2 orange).
     """
-    n_black = n_yellow = 0
+    n_black = n_orange = 0
     for row, col in zip(*np.nonzero(state)):
         if state[row, col] == 1:
             f = C.getFrame(f"disc_{color}_{n_black}")
             n_black += 1
         else:
-            f = human_disc(C, n_yellow)
-            n_yellow += 1
+            f = human_disc(C, n_orange)
+            n_orange += 1
         put_in_board(C, f, col, row)

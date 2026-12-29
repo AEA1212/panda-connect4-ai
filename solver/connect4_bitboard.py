@@ -190,7 +190,7 @@ class Position:
         return board_str
 
     def show(self) -> None:
-        colors = {0: "white", 1: "red", 2: "gold"}
+        colors = {0: "white", 1: "red", 2: "orange"}
         plt.gca().set_facecolor("blue")
         for x in range(WIDTH):
             for y in range(HEIGHT):
