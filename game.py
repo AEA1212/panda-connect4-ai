@@ -15,7 +15,7 @@ from solver.position_bitboard import Position
 from ui import board_view
 from robot import connect4_helper as c4
 from robot.scene import load_scene
-from vision import encoding, localization
+from vision import board_reader, localization
 from vision.camera import start_cameras
 
 
@@ -72,7 +72,7 @@ class Game:
         for w in which:
             ok[w] = localization.look_above(self.bot, self.C, ids[w]) and (self.fit(w, collect(ids[w])) or ok[w])
             if w == "holder" and ok[w]:
-                self.slots = encoding.read_holder(self.bot, self.C, self.real, cfg.ROBOT_COLOR)
+                self.slots = board_reader.read_holder(self.bot, self.C, self.real, cfg.ROBOT_COLOR)
                 for k in self.slots:  # refilled slots: their discs back in the planning
                     self.used.discard(f"disc_{cfg.ROBOT_COLOR}_{k}")
                     self.C.getFrame(f"disc_{cfg.ROBOT_COLOR}_{k}").setContact(1)
@@ -117,7 +117,7 @@ class Game:
         window was closed."""
         last, count, unseen, t0 = None, 0, 0, time.time()
         while self.view.is_open:
-            read = encoding.read_board(self.bot, self.C, self.real)
+            read = board_reader.read_board(self.bot, self.C, self.real)
             if read is None:
                 unseen += 1
                 if unseen >= cfg.UNSEEN:
@@ -195,14 +195,14 @@ class Game:
         for _ in range(cfg.ROBOT_TRIES):
             if not self.robot_move(col):
                 return "closed", None
-            outcome = self.watch(encoding.BLACK, cfg.ROBOT_TIMEOUT)
+            outcome = self.watch(board_reader.BLACK, cfg.ROBOT_TIMEOUT)
             if outcome[0] != "none":
                 return outcome
             self.log(f"the robot's disc is not seen in the board: column {col} again", "orange")
         return "other", self.expected
 
     def human_turn(self):
-        return self.watch(encoding.ORANGE)
+        return self.watch(board_reader.ORANGE)
 
     def correct(self, board):
         """The board corrected by hand in the window becomes the position; None if the window was closed."""
@@ -237,11 +237,11 @@ class Game:
         """The game until the end; the result."""
         if not self.setup():
             return "window closed"
-        read = encoding.read_board(self.bot, self.C, self.real)
+        read = board_reader.read_board(self.bot, self.C, self.real)
         while read is None or (read[0][read[1]] != board_view.EMPTY).any():
             if not self.ask("the board is not empty (or not seen by the side cameras): clear it"):
                 return "window closed"
-            read = encoding.read_board(self.bot, self.C, self.real)
+            read = board_reader.read_board(self.bot, self.C, self.real)
         while True:
             robot_turn = (self.p.num_moves % 2 == 0) == self.robot_first
             result = self.apply(self.robot_turn() if robot_turn else self.human_turn(), robot_turn)

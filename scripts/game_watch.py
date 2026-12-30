@@ -13,10 +13,10 @@ from ui import board_view
 from ui.render import column_height
 from robot import connect4_helper as c4
 from robot import scene
-from vision import encoding
+from vision import board_reader
 from vision.camera import start_cameras
 
-NAMES = {encoding.BLACK: "black", encoding.ORANGE: "orange"}
+NAMES = {board_reader.BLACK: "black", board_reader.ORANGE: "orange"}
 
 
 def typed_columns(p):
@@ -50,7 +50,7 @@ class TypedDiscs(game.Game):
             heights[col] += 1
 
     def human_turn(self):
-        self.put_discs(encoding.ORANGE)
+        self.put_discs(board_reader.ORANGE)
         return super().human_turn()
 
     def correct(self, board):
@@ -80,7 +80,7 @@ def main():
         if g.prepare(("board",)):
             while True:
                 robot_turn = (g.p.num_moves % 2 == 0) == g.robot_first
-                color = encoding.BLACK if robot_turn else encoding.ORANGE
+                color = board_reader.BLACK if robot_turn else board_reader.ORANGE
                 print(f"{NAMES[color]}'s move")
                 if not args.real:
                     g.put_discs(color)

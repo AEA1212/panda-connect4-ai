@@ -11,7 +11,7 @@ import config as cfg
 import game
 from ui import board_view
 from robot import scene
-from vision import encoding, localization
+from vision import board_reader, localization
 from vision.camera import start_cameras
 
 
@@ -69,9 +69,9 @@ def main():
                     continue
                 if not g.robot_move(int(text)):
                     break
-                kind, value = g.watch(encoding.BLACK, cfg.ROBOT_TIMEOUT)
+                kind, value = g.watch(board_reader.BLACK, cfg.ROBOT_TIMEOUT)
                 if kind == "move":
-                    g.expected[(g.expected[:, value] != board_view.EMPTY).sum(), value] = encoding.BLACK
+                    g.expected[(g.expected[:, value] != board_view.EMPTY).sum(), value] = board_reader.BLACK
                     print(f"disc seen in column {value}")
                 elif kind == "none":
                     print("disc not seen in the board")

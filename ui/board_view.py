@@ -10,7 +10,7 @@ from solver.position_bitboard import Position
 from ui import render
 
 WINDOW = "Connect 4 - robot"
-EMPTY, ROBOT, HUMAN = 0, 1, 2  # board cells, as vision.encoding (robot discs black, human discs orange)
+EMPTY, ROBOT, HUMAN = 0, 1, 2  # board cells, as vision.board_reader (robot discs black, human discs orange)
 
 
 def has_four(board, who) -> bool:

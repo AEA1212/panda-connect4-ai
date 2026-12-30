@@ -12,7 +12,7 @@ import config as cfg
 from solver.position_array import Position
 from robot import connect4_helper as c4
 from robot.scene import load_scene, set_board
-from vision import encoding
+from vision import board_reader
 from vision import localization
 from vision import masking
 from vision.camera import WRIST_CAMERA, start_cameras
@@ -84,7 +84,7 @@ while True:
             crop = masking.flip_back(crop, side)
             cells, visible = masking.mask_board(crop)
             position = Position()
-            position.board = encoding.encode_board(cells).T.tolist()  # board[col][row], as the solver
+            position.board = board_reader.encode_board(cells).T.tolist()  # board[col][row], as the solver
             report.append(str(position))
             if not visible.all():
                 report.append(f"not visible: {int((~visible).sum())} cells")
@@ -93,7 +93,7 @@ while True:
     crop = masking.crop_holder(C, holder, args.color)
     if crop is not None:
         slots, visible = masking.mask_holder(crop)
-        discs = encoding.encode_holder(slots)
+        discs = board_reader.encode_holder(slots)
         report.append("holder: " + "".join(("B" if d else ".") if v else "?" for d, v in zip(discs, visible)))
         show("holder", crop)
         show("holder slots", mosaic(slots, visible, cfg.DISCS_PER_ROW))
