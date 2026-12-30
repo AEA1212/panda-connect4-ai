@@ -6,54 +6,11 @@ import time
 import cv2
 import numpy as np
 
+from solver.board import EMPTY, HUMAN, ROBOT, array_to_position, board_problem, has_four
 from solver.position_bitboard import Position
 from ui import render
 
 WINDOW = "Connect 4 - robot"
-EMPTY, ROBOT, HUMAN = 0, 1, 2  # board cells, as vision.board_reader (robot discs black, human discs orange)
-
-
-def has_four(board, who) -> bool:
-    """who (ROBOT or HUMAN) has four in a row on the board (ROWS x COLS, row 0 = bottom)."""
-    b = np.asarray(board) == who
-    return bool((b[:, :-3] & b[:, 1:-2] & b[:, 2:-1] & b[:, 3:]).any()  # horizontal
-                or (b[:-3] & b[1:-2] & b[2:-1] & b[3:]).any()  # vertical
-                or (b[:-3, :-3] & b[1:-2, 1:-2] & b[2:-1, 2:-1] & b[3:, 3:]).any()  # diagonal /
-                or (b[3:, :-3] & b[2:-1, 1:-2] & b[1:-2, 2:-1] & b[:-3, 3:]).any())  # diagonal \
-
-
-def board_problem(board, robot_first: bool) -> str | None:
-    """Why the board (ROWS x COLS, row 0 = bottom: EMPTY, ROBOT, HUMAN) is no game position; None if it is one."""
-    board = np.asarray(board)
-    if ((board[1:] != EMPTY) & (board[:-1] == EMPTY)).any():
-        return "a disc above an empty cell"
-    robot, human = int((board == ROBOT).sum()), int((board == HUMAN).sum())
-    first, second = (robot, human) if robot_first else (human, robot)
-    if first - second not in (0, 1):
-        return f"{robot} robot and {human} human discs, but the {'robot' if robot_first else 'human'} starts"
-    if has_four(board, ROBOT) and has_four(board, HUMAN):
-        return "four in a row for both"
-    return None
-
-
-def position_of(board, robot_first: bool) -> Position:
-    """Position of a board (ROWS x COLS, row 0 = bottom: EMPTY, ROBOT, HUMAN); no move history."""
-    board = np.asarray(board)
-    p = Position()
-    p.num_moves = int((board != EMPTY).sum())
-    to_move = 1 + p.num_moves % 2  # player to move: 1 first, 2 second
-    for row, col in zip(*np.nonzero(board)):
-        bit = p.BOTTOM[col] << int(row)
-        p.mask |= bit
-        if (1 if (board[row, col] == ROBOT) == robot_first else 2) == to_move:
-            p.current_position |= bit
-    return p
-
-
-def board_of(p: Position, robot_first: bool) -> np.ndarray:
-    """Board (ROWS x COLS, row 0 = bottom: EMPTY, ROBOT, HUMAN) of a position."""
-    first, second = (ROBOT, HUMAN) if robot_first else (HUMAN, ROBOT)
-    return np.array([[(EMPTY, first, second)[p.cell(col, row)] for col in range(p.WIDTH)] for row in range(p.HEIGHT)])
 
 
 class ShowState:
@@ -123,7 +80,7 @@ class ShowState:
 
     def set_board(self, board) -> None:
         """The position of a board corrected by hand."""
-        self.p = position_of(board, self.robot_first)
+        self.p = array_to_position(board, self.robot_first)
         self.sampled = self.last = None
         winner = next((who for who, code in (("robot", ROBOT), ("human", HUMAN)) if has_four(board, code)), None)
         self.over = f"the {winner} wins" if winner else "draw" if self.p.num_moves == self.p.WIDTH * self.p.HEIGHT else None
@@ -164,8 +121,8 @@ class ShowState:
     def image(self):
         title = f"Connect 4 | show | level {self.level} ({render.LEVEL_NAMES[self.level]})"
         if self.edit is not None:
-            return render.draw(position_of(self.edit, self.robot_first), title, self.status(), self.logs, self.names,
-                               self.roles, "click: empty > robot > human | r: reset | Enter: done | q: close")
+            return render.draw(array_to_position(self.edit, self.robot_first), title, self.status(), self.logs,
+                               self.names, self.roles, "click: empty > robot > human | r: reset | Enter: done | q: close")
         return render.draw(self.p, title, self.status(), self.logs, self.names, self.roles, "q: close", self.sampled, self.last)
 
 

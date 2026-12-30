@@ -9,6 +9,7 @@ import robotic as ry
 
 import config as cfg
 import game
+from solver.board import EMPTY
 from ui import board_view
 from robot import scene
 from vision import board_reader, localization
@@ -71,7 +72,7 @@ def main():
                     break
                 kind, value = g.watch(board_reader.BLACK, cfg.ROBOT_TIMEOUT)
                 if kind == "move":
-                    g.expected[(g.expected[:, value] != board_view.EMPTY).sum(), value] = board_reader.BLACK
+                    g.expected[(g.expected[:, value] != EMPTY).sum(), value] = board_reader.BLACK
                     print(f"disc seen in column {value}")
                 elif kind == "none":
                     print("disc not seen in the board")

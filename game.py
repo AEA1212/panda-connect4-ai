@@ -11,6 +11,7 @@ import robotic as ry
 
 import config as cfg
 from solver import solver
+from solver.board import EMPTY, HUMAN, ROBOT, array_to_position, has_four, position_to_array
 from solver.position_bitboard import Position
 from ui import board_view
 from robot import connect4_helper as c4
@@ -26,8 +27,8 @@ def new_disc(state, visible, expected, color):
     if diff.sum() != 1:
         return None
     row, col = np.argwhere(diff)[0]
-    lowest = row == 0 or expected[row - 1, col] != board_view.EMPTY
-    return int(col) if state[row, col] == color and expected[row, col] == board_view.EMPTY and lowest else None
+    lowest = row == 0 or expected[row - 1, col] != EMPTY
+    return int(col) if state[row, col] == color and expected[row, col] == EMPTY and lowest else None
 
 
 class Game:
@@ -38,7 +39,7 @@ class Game:
         self.disc_rel = localization.disc_offsets(C, cfg.ROBOT_COLOR)  # nominal: before localizing
         self.slots, self.used = [], set()  # holder slots with a disc, holder discs taken
         self.p = Position()
-        self.expected = board_view.board_of(self.p, robot_first)
+        self.expected = position_to_array(self.p, robot_first)
 
     # logging
     def log(self, text, color=None):
@@ -208,7 +209,7 @@ class Game:
         """The board corrected by hand in the window becomes the position; None if the window was closed."""
         board = self.view.edit(board)
         if board is not None:
-            self.p = board_view.position_of(board, self.robot_first)
+            self.p = array_to_position(board, self.robot_first)
         return board
 
     def apply(self, outcome, robot_turn):
@@ -226,9 +227,9 @@ class Game:
             board = self.correct(value)
             if board is None:
                 return "window closed"
-            colors = (("robot", board_view.ROBOT), ("human", board_view.HUMAN))
-            winner = next((w for w, c in colors if board_view.has_four(board, c)), None)
-        self.expected = board_view.board_of(self.p, self.robot_first)
+            colors = (("robot", ROBOT), ("human", HUMAN))
+            winner = next((w for w, c in colors if has_four(board, c)), None)
+        self.expected = position_to_array(self.p, self.robot_first)
         if winner:
             return f"the {winner} wins"
         return "draw" if self.p.num_moves == cfg.ROWS * cfg.COLS else None
@@ -238,7 +239,7 @@ class Game:
         if not self.setup():
             return "window closed"
         read = board_reader.read_board(self.bot, self.C, self.real)
-        while read is None or (read[0][read[1]] != board_view.EMPTY).any():
+        while read is None or (read[0][read[1]] != EMPTY).any():
             if not self.ask("the board is not empty (or not seen by the side cameras): clear it"):
                 return "window closed"
             read = board_reader.read_board(self.bot, self.C, self.real)

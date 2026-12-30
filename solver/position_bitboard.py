@@ -75,10 +75,8 @@ class Position:
         else:
             raise ValueError(f"Invalid undo, num_moves <= 0 or history is empty.")
 
-    def is_winning_move(self, col: int) -> bool:
-        new = (self.mask + self.BOTTOM[col]) & self.COLUMN[col]
-        pos = self.current_position | new  # my discs + the new one
-
+    @staticmethod
+    def has_four(pos: int) -> bool:
         # horizontal (fold the board horizontally twice, once the col i+1 to i, and then col i+2 to i)
         # if there is one in any place after folding twice -> 4 horizontal adjacent discs in original pos
         m = pos & (pos >> (HEIGHT + 1))
@@ -101,6 +99,10 @@ class Position:
             return True
 
         return False
+
+    def is_winning_move(self, col: int) -> bool:
+        new = (self.mask + self.BOTTOM[col]) & self.COLUMN[col]
+        return self.has_four(self.current_position | new)  # my discs + the new one
 
     def possible_cells(self) -> int:
         return (self.mask + self.BOTTOM_MASK) & self.BOARD  # the lowest free cell of each non-full column
