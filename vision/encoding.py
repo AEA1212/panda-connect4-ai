@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 
-from utils import board_params as bp
+from robot import board_params as bp
 from vision import masking
 from vision.camera import WRIST_CAMERA
 

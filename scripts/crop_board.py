@@ -9,9 +9,9 @@ import numpy as np
 import robotic as ry
 
 from solver.connect4 import Position
-from utils import board_params as bp
-from utils import connect4_helper as c4
-from utils.scene import load_scene, set_board
+from robot import board_params as bp
+from robot import connect4_helper as c4
+from robot.scene import load_scene, set_board
 from vision import encoding
 from vision import localization
 from vision import masking

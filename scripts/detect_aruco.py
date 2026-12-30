@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cv2
 import robotic as ry
 
-from utils import board_params as bp
-from utils.scene import load_scene
+from robot import board_params as bp
+from robot.scene import load_scene
 from vision import localization
 from vision.camera import WRIST_CAMERA, get_image, start_cameras
 

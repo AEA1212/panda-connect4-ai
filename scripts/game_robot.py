@@ -9,8 +9,8 @@ import robotic as ry
 
 import game
 from ui import show
-from utils import board_params as bp
-from utils import scene
+from robot import board_params as bp
+from robot import scene
 from vision import encoding, localization
 from vision.camera import start_cameras
 

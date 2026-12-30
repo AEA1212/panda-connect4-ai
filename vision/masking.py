@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from utils import board_params as bp
+from robot import board_params as bp
 from vision.camera import SIDE_CAMERAS, Camera, get_image
 from vision.localization import detect_markers, marker_center, marker_frames
 

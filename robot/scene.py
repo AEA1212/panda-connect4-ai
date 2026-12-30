@@ -1,9 +1,9 @@
 import numpy as np
 import robotic as ry
 
-from utils import ROOT
-from utils import board_params as bp
-from utils import connect4_helper as c4
+from robot import ROOT
+from robot import board_params as bp
+from robot import connect4_helper as c4
 
 SCENE = {"sim": ROOT / "calibration/scenes/single_right/scene_calib.yml",
          "real": ROOT / "calibration/scenes/single_right/scene_real.yml"}   # lab computer's calibration + our board

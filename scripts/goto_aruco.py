@@ -9,9 +9,9 @@ import cv2
 import numpy as np
 import robotic as ry
 
-from utils import board_params as bp
-from utils import connect4_helper as c4
-from utils.scene import load_scene
+from robot import board_params as bp
+from robot import connect4_helper as c4
+from robot.scene import load_scene
 from vision import localization as lz
 from vision.camera import WRIST_CAMERA, get_image, start_cameras
 

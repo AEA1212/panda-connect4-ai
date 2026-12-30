@@ -5,9 +5,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import robotic as ry
 
-from utils import board_params as bp
-from utils import connect4_helper as c4
-from utils.scene import load_scene
+from robot import board_params as bp
+from robot import connect4_helper as c4
+from robot.scene import load_scene
 
 REAL = "--real" in sys.argv
 

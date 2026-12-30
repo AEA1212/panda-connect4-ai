@@ -5,9 +5,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import robotic as ry
 
-from utils import board_params as bp
-from utils import connect4_helper as c4
-from utils.scene import load_scene
+from robot import board_params as bp
+from robot import connect4_helper as c4
+from robot.scene import load_scene
 
 parser = argparse.ArgumentParser(description="Take one disc from a holder and drop it into a column.")
 parser.add_argument("color", nargs="?", default="black", choices=list(bp.HOLDER_ARUCO), help="holder (default: black)")

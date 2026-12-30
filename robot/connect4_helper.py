@@ -3,8 +3,8 @@ import time
 import numpy as np
 import robotic as ry
 
-from utils import board_params as bp
-from utils.manip_helper import My_KOMO_Helper
+from robot import board_params as bp
+from robot.manip_helper import My_KOMO_Helper
 
 GRIPPER = "gripper"
 FINGER = "panda_finger_joint1"  # finger 2 mirrors finger 1; joint value = half the opening

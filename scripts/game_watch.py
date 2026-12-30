@@ -10,9 +10,9 @@ import game
 from solver import connect4_solver as solver
 from ui import show
 from ui.render import column_height
-from utils import board_params as bp
-from utils import connect4_helper as c4
-from utils import scene
+from robot import board_params as bp
+from robot import connect4_helper as c4
+from robot import scene
 from vision import encoding
 from vision.camera import start_cameras
 

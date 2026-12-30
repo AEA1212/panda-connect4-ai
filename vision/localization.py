@@ -3,8 +3,8 @@ import time
 import cv2
 import numpy as np
 
-from utils import board_params as bp
-from utils import connect4_helper as c4
+from robot import board_params as bp
+from robot import connect4_helper as c4
 from vision.camera import WRIST_CAMERA, get_image
 
 SIM_BLACK = 0.75  # the simulation renders the aruco_id quads with a white margin
