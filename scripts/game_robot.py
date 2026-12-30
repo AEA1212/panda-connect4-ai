@@ -9,7 +9,7 @@ import robotic as ry
 
 import config as cfg
 import game
-from ui import show
+from ui import board_view
 from robot import scene
 from vision import encoding, localization
 from vision.camera import start_cameras
@@ -58,7 +58,7 @@ def main():
     bot = ry.BotOp(C, useRealRobot=args.real)
     if args.real:
         start_cameras(bot, C)
-    view = show.BoardView()
+    view = board_view.BoardView()
     g = (game.Game if args.real else SimRobot)(bot, C, view, args.real)
     g.lose = args.sim_lose
     try:
@@ -71,7 +71,7 @@ def main():
                     break
                 kind, value = g.watch(encoding.BLACK, cfg.ROBOT_TIMEOUT)
                 if kind == "move":
-                    g.expected[(g.expected[:, value] != show.EMPTY).sum(), value] = encoding.BLACK
+                    g.expected[(g.expected[:, value] != board_view.EMPTY).sum(), value] = encoding.BLACK
                     print(f"disc seen in column {value}")
                 elif kind == "none":
                     print("disc not seen in the board")

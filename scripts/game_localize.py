@@ -9,7 +9,7 @@ import robotic as ry
 
 import config as cfg
 import game
-from ui import show
+from ui import board_view
 from robot import scene
 from vision.camera import start_cameras
 
@@ -54,7 +54,7 @@ def main():
     scene.set_poses(C, moved)  # the model keeps them in place: vision has to find what moved
     if args.real:
         start_cameras(bot, C)
-    view = show.BoardView()
+    view = board_view.BoardView()
     g = (game.Game if args.real else MovedMarkers)(bot, C, view, args.real)
     g.moved = moved
     if g.setup():

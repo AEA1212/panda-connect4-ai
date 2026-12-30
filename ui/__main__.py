@@ -22,7 +22,7 @@ def main() -> None:
         from ui.play import run_play
         run_play(args.difficulty, human_first=args.first == "human")
     else:
-        from ui.show import run_show_demo
+        from ui.board_view import run_show_demo
         run_show_demo(args.difficulty, robot_first=args.first == "ai")
 
 

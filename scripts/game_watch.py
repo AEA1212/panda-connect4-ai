@@ -9,7 +9,7 @@ import robotic as ry
 import config as cfg
 import game
 from solver import solver
-from ui import show
+from ui import board_view
 from ui.render import column_height
 from robot import connect4_helper as c4
 from robot import scene
@@ -72,7 +72,7 @@ def main():
     bot = ry.BotOp(C, useRealRobot=args.real)
     if args.real:
         start_cameras(bot, C)
-    view = show.BoardView(robot_first=args.first == "robot")
+    view = board_view.BoardView(robot_first=args.first == "robot")
     g = (game.Game if args.real else TypedDiscs)(bot, C, view, args.real, args.first == "robot")
     bot.home(C)
     c4.settle(bot, C, 2.0)
