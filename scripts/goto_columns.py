@@ -15,7 +15,7 @@ C = load_scene(real=REAL)
 q_home = C.getJointState()
 
 bot = ry.BotOp(C, useRealRobot=REAL)
-bot.home(C)
+c4.start(bot, C)
 
 # close the gripper
 c4.close_gripper(bot, C, None)
@@ -38,8 +38,7 @@ for i in range(bp.COLS):
         print("  no collision-free path, skipped")
         continue
 
-    for path in paths:
-        c4.execute(bot, C, path)
+    c4.execute_all(bot, C, paths)
 
 bot.moveTo(q_home, timeCost=2.0)
 bot.wait(C, forKeyPressed=False)

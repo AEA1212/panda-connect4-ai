@@ -24,10 +24,9 @@ C = load_scene(real=args.real)
 q_home = C.getJointState()
 
 bot = ry.BotOp(C, useRealRobot=args.real)
-bot.home(C)
 
-# Open the gripper
-c4.open_gripper(bot, C)
+# Arm home, gripper to its standard opening
+c4.start(bot, C)
 
 # Plan the grasp 2 motions (to_above, down)
 axis = bp.holder_axis(C, args.color)   # the fingers close along the holder (= the disc axis)
@@ -36,8 +35,7 @@ grasp = c4.grasp_disc(C, bp.holder_slot(C, args.color, args.k), axis=axis)
 # Execute the grasp motion
 if grasp is None:
     sys.exit(f"no collision-free grasp for {disc}")
-for path in grasp:
-    c4.execute(bot, C, path)
+c4.execute_all(bot, C, grasp)
 c4.close_gripper(bot, C, disc)
 
 # Plan the to_column 3 motions (up, over, down)
@@ -46,8 +44,7 @@ to_column = c4.goto_column(C, args.col, disc, grasp_axis=axis)
 # Execute the to_column motion
 if to_column is None:
     sys.exit(f"no collision-free path to column {args.col}")
-for path in to_column:
-    c4.execute(bot, C, path)
+c4.execute_all(bot, C, to_column)
 
 # Open the gripper
 c4.open_gripper(bot, C, disc)

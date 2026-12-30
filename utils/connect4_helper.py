@@ -19,6 +19,8 @@ INSERT_DEPTH = 0.002  # disc bottom below the grid top when it is released: the 
 MAX_JOINT_SPEED = 1.0  # rad/s, well below the Panda limits (~2.2 rad/s)
 MAX_JOINT_ACC = 5.0  # rad/s^2, well below the Panda limits (~10 rad/s^2)
 ARRIVED = 2e-3  # rad: the arm is at the end of a path (it lags behind its reference when the timing ends)
+PASSING = 1e-2  # rad: at the end of a path followed by another one (no grasp / release there)
+POLL = 0.02  # s between two checks while waiting for the arm / gripper
 
 
 def vertical_aligned_with_axis(komo, times, axis=(0, 1, 0), scale=1e1):
@@ -152,8 +154,16 @@ def settle(bot, C, seconds):
         bot.sync(C, 0.1)
 
 
-def execute(bot, C, path, timeout=3.0):
-    """Run a planned path and wait until the arm is at its end (joints within ARRIVED, at most timeout s more).
+def wait_arrived(bot, C, q, tol=ARRIVED, timeout=3.0):
+    """Wait until the motion's timing ended and all joints are within tol [rad] of q (at most timeout s more)."""
+    bot.wait(C, forKeyPressed=False, forTimeToEnd=True)
+    t0 = time.time()  # the timing ended, the arm still lags (in the simulation ~0.03 rad: a disc released too high)
+    while np.abs(C.getJointState() - q).max() > tol and time.time() - t0 < timeout:
+        bot.sync(C, POLL)
+
+
+def execute(bot, C, path, timeout=3.0, tol=ARRIVED):
+    """Run a planned path and wait until the arm is at its end (joints within tol, at most timeout s more).
 
     Timed so that no joint is faster than MAX_JOINT_SPEED or accelerates more than MAX_JOINT_ACC
     (too fast and the real Panda stops with a reflex error: red light).
@@ -163,10 +173,23 @@ def execute(bot, C, path, timeout=3.0):
     ddq = np.abs(np.diff(q, 2, axis=0)).max()  # ... and of that change between two steps
     dt = max(dq / MAX_JOINT_SPEED, np.sqrt(ddq / MAX_JOINT_ACC))  # time between two waypoints
     bot.move(path, [dt * len(path)])
-    bot.wait(C, forKeyPressed=False, forTimeToEnd=True)
-    t0 = time.time()  # the timing ended, the arm still lags (in the simulation ~0.03 rad: a disc released too high)
-    while np.abs(C.getJointState() - q[-1]).max() > ARRIVED and time.time() - t0 < timeout:
-        bot.sync(C, 0.05)
+    wait_arrived(bot, C, q[-1], tol, timeout)
+
+
+def execute_all(bot, C, paths):
+    """Run the paths one after the other, settling precisely (ARRIVED) only after the last one."""
+    for i, path in enumerate(paths):
+        execute(bot, C, path, tol=ARRIVED if i == len(paths) - 1 else PASSING)
+
+
+def start(bot, C):
+    """The arm home and, meanwhile, the gripper (which may start fully open) to OPEN_WIDTH. From here on it only
+    alternates between OPEN_WIDTH (open_gripper) and the disc's thickness (close_gripper)."""
+    bot.gripperMove(ry._left, width=OPEN_WIDTH)
+    bot.home(C)
+    while not bot.gripperDone(ry._left):
+        bot.sync(C, POLL)
+    bot.sync(C)
 
 
 def close_gripper(bot, C, disc=None, force=10.0):
@@ -176,7 +199,7 @@ def close_gripper(bot, C, disc=None, force=10.0):
     else:
         bot.gripperCloseGrasp(ry._left, disc, force=force, width=bp.DISC_T)
     while not bot.gripperDone(ry._left):
-        bot.sync(C, 0.1)
+        bot.sync(C, POLL)
     bot.sync(C)
     if disc is not None:
         C.attach(GRIPPER, disc)
@@ -187,7 +210,7 @@ def open_gripper(bot, C, disc=None, width=OPEN_WIDTH):
     planning model."""
     bot.gripperMove(ry._left, width=width)
     while not bot.gripperDone(ry._left):
-        bot.sync(C, 0.1)
+        bot.sync(C, POLL)
     bot.sync(C)
     if disc is not None:
         C.getFrame(disc).unLink()

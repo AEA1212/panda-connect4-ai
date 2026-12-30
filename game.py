@@ -101,7 +101,7 @@ class Game:
 
     def setup(self):
         """Home, the holder and the board localized; False if the window was closed."""
-        self.bot.home(self.C)
+        c4.start(self.bot, self.C)
         c4.close_gripper(self.bot, self.C)
         c4.settle(self.bot, self.C, 2.0)
         self.log("localizing board and holder (wrist camera)")
@@ -154,8 +154,7 @@ class Game:
                 disc = f"disc_{bp.ROBOT_COLOR}_{k}"
                 self.slots.remove(k)
                 self.used.add(disc)
-                for path in paths:
-                    c4.execute(self.bot, self.C, path)
+                c4.execute_all(self.bot, self.C, paths)
                 c4.close_gripper(self.bot, self.C, disc)
                 return disc
         return None
@@ -165,8 +164,7 @@ class Game:
         paths = c4.goto_column(self.C, col, disc, grasp_axis=bp.holder_axis(self.C, bp.ROBOT_COLOR))
         if paths is None:
             return False
-        for path in paths:
-            c4.execute(self.bot, self.C, path)
+        c4.execute_all(self.bot, self.C, paths)
         c4.open_gripper(self.bot, self.C, disc)
         self.C.getFrame(disc).setContact(0)  # no part in the planning any more: the cameras track the board
         self.bot.home(self.C)

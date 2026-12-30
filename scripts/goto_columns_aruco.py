@@ -28,7 +28,7 @@ bot = ry.BotOp(C, useRealRobot=args.real)
 if args.real:
     start_cameras(bot, C)
 
-bot.home(C)
+c4.start(bot, C)
 c4.close_gripper(bot, C, None)
 
 c4.settle(bot, C, 2.0)  # let the cameras settle
@@ -81,8 +81,7 @@ for i in range(bp.COLS):
     if paths is None:
         print("  no collision-free path, skipped")
         continue
-    for path in paths:
-        c4.execute(bot, C, path)
+    c4.execute_all(bot, C, paths)
 
 bot.moveTo(q_home, timeCost=2.0)
 bot.wait(C, forKeyPressed=False)

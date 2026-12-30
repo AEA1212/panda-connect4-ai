@@ -37,7 +37,7 @@ bot = ry.BotOp(C, useRealRobot=args.real)
 if args.real:
     start_cameras(bot, C)
 
-bot.home(C)
+c4.start(bot, C)
 c4.close_gripper(bot, C, None)  # fingers together while moving around to look
 
 c4.settle(bot, C, 2.0)  # let the cameras settle
@@ -95,15 +95,13 @@ axis = bp.holder_axis(C, args.color)  # the fingers close along the holder (= th
 grasp = c4.grasp_disc(C, bp.holder_slot(C, args.color, args.k), axis=axis)
 if grasp is None:
     stop(f"no collision-free grasp for {disc}")
-for path in grasp:
-    c4.execute(bot, C, path)
+c4.execute_all(bot, C, grasp)
 c4.close_gripper(bot, C, disc)
 
 to_column = c4.goto_column(C, args.col, disc, grasp_axis=axis)
 if to_column is None:
     stop(f"no collision-free path to column {args.col}")
-for path in to_column:
-    c4.execute(bot, C, path)
+c4.execute_all(bot, C, to_column)
 
 c4.open_gripper(bot, C, disc)
 print(f"{disc} dropped into column {args.col}")
