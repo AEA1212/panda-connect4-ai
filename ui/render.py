@@ -3,7 +3,7 @@ import textwrap
 import cv2
 import numpy as np
 
-from solver.connect4_bitboard import Position
+from solver.position_bitboard import Position
 
 WIDTH, HEIGHT = Position.WIDTH, Position.HEIGHT
 LEVEL_NAMES = {1: "easy", 2: "middle", 3: "perfect"}

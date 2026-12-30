@@ -10,8 +10,8 @@ import numpy as np
 import robotic as ry
 
 import config as cfg
-from solver import connect4_solver as solver
-from solver.connect4_bitboard import Position
+from solver import solver
+from solver.position_bitboard import Position
 from ui import show
 from robot import connect4_helper as c4
 from robot.scene import load_scene

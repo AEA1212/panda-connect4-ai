@@ -8,7 +8,7 @@ import robotic as ry
 
 import config as cfg
 import game
-from solver import connect4_solver as solver
+from solver import solver
 from ui import show
 from ui.render import column_height
 from robot import connect4_helper as c4

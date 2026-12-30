@@ -1,8 +1,11 @@
 import signal
+import sys
 import time
 from pathlib import Path
 
-from solver import connect4, connect4_bitboard
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # else `solver` is solver.py when run as a file
+
+from solver import position_array, position_bitboard
 from solver.python_solvers.nm import nm
 from solver.python_solvers.nm_ab import nm_ab
 from solver.python_solvers.nm_ab_ord import nm_ab_ord
@@ -19,8 +22,8 @@ from solver.python_solvers import nm_ab_ord2_tt2_lb_id_ant as lb_solver
 from solver.python_solvers.nm_ab_ord2_tt2_lb_id_ant import nm_ab_ord2_tt2_lb_id_ant
 from solver.python_solvers import nm_ab_ord2_tt2_lb_etc_id_ant as etc_solver
 from solver.python_solvers.nm_ab_ord2_tt2_lb_etc_id_ant import nm_ab_ord2_tt2_lb_etc_id_ant
-from solver import connect4_solver as best_solver  # compiled (C) search + shared table
-from solver.connect4_solver import search  # the search only (not the opening book)
+from solver import solver as best_solver  # compiled (C) search + shared table
+from solver.solver import search  # the search only (not the opening book)
 
 HERE = Path(__file__).parent
 DATASET = HERE / "dataset"
@@ -52,7 +55,7 @@ Method_Reset = {nm_ab_ord_tt: reset_trans_table,
                 nm_ab_ord2_tt2_lb_id_ant: lb_solver.reset_trans_table,
                 nm_ab_ord2_tt2_lb_etc_id_ant: etc_solver.reset_trans_table,
                 search: best_solver.reset}  # run before each position, not timed (as Pons)
-Benchmark_Impls = {"array": connect4.Position, "bitboard": connect4_bitboard.Position}  # Position classes to compare
+Benchmark_Impls = {"array": position_array.Position, "bitboard": position_bitboard.Position}  # Position classes to compare
 Max_Positions = None  # None for all
 Timeout = None  # seconds per position, None for no limit
 

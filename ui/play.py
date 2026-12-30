@@ -3,8 +3,8 @@ import threading
 
 import cv2
 
-from solver.connect4_bitboard import Position
-from solver.connect4_solver import analyze, sample_move
+from solver.position_bitboard import Position
+from solver.solver import analyze, sample_move
 from ui import render
 
 WINDOW = "Connect 4 - play"

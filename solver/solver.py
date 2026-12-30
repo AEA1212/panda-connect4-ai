@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from solver.connect4_bitboard import Position
+from solver.position_bitboard import Position
 
 # native build (make) if there is one, else the portable build (make portable, committed)
 _NATIVE = Path(__file__).parent / "libsolver_native.so"

@@ -1,4 +1,4 @@
-from solver.connect4 import Position
+from solver.position_array import Position
 
 
 def nm_ab_ord(p: Position, alpha: int = Position.MIN_SCORE, beta: int = Position.MAX_SCORE) -> int:

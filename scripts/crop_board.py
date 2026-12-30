@@ -9,7 +9,7 @@ import numpy as np
 import robotic as ry
 
 import config as cfg
-from solver.connect4 import Position
+from solver.position_array import Position
 from robot import connect4_helper as c4
 from robot.scene import load_scene, set_board
 from vision import encoding

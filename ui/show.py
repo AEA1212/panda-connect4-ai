@@ -6,7 +6,7 @@ import time
 import cv2
 import numpy as np
 
-from solver.connect4_bitboard import Position
+from solver.position_bitboard import Position
 from ui import render
 
 WINDOW = "Connect 4 - robot"
@@ -258,7 +258,7 @@ class BoardView:
 
 def run_show_demo(level: int, robot_first: bool = True, delay: float = 1.2) -> None:
     """Simulated robot vs human game through BoardView (the human plays level 1 moves)."""
-    from solver.connect4_solver import analyze, sample_move  # only the demo needs the solver here
+    from solver.solver import analyze, sample_move  # only the demo needs the solver here
 
     view = BoardView(level, robot_first)
     p, rng = Position(), random.Random()

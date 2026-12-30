@@ -1,4 +1,4 @@
-from solver.connect4 import Position
+from solver.position_array import Position
 
 
 def nm(p: Position) -> int:

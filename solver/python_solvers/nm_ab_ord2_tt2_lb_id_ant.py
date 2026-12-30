@@ -1,4 +1,4 @@
-from solver.connect4_bitboard import Position
+from solver.position_bitboard import Position
 from solver.python_solvers.transposition_table2 import TranspositionTable
 
 TRANS_TABLE = None

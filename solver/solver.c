@@ -1,4 +1,4 @@
-/* Compiled search of connect4_solver.py: the same algorithm as python_solvers/nm_ab_ord2_tt2_lb_etc_id_ant.py, line by line
+/* Compiled search of solver.py: the same algorithm as python_solvers/nm_ab_ord2_tt2_lb_etc_id_ant.py, line by line
  * (same move order -> same visited positions), loaded with ctypes (no package to install).
  *
  * build: make -C solver
