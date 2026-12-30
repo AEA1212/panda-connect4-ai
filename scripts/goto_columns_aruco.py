@@ -62,6 +62,7 @@ if not ok:
     del bot
     sys.exit(1)
 
+board_axis = C.getFrame(bp.BOARD_FRAME).getRotationMatrix()[:, 1]  # the fingers stay along it between columns
 print("enter / space: next column, q: home")
 for i in range(bp.COLS):
     while True:
@@ -76,7 +77,7 @@ for i in range(bp.COLS):
             sys.exit(0)
 
     print(f"column {i}")
-    paths = c4.goto_column(C, i)  # (up, over, down)
+    paths = c4.goto_column(C, i, grasp_axis=board_axis)  # (up, over, down)
     if paths is None:
         print("  no collision-free path, skipped")
         continue

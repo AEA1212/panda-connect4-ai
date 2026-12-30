@@ -20,6 +20,7 @@ bot.home(C)
 # close the gripper
 c4.close_gripper(bot, C, None)
 
+board_axis = C.getFrame(bp.BOARD_FRAME).getRotationMatrix()[:, 1]
 for i in range(bp.COLS):
     while True:
         bot.sync(C, 0.1)
@@ -32,7 +33,7 @@ for i in range(bp.COLS):
             del bot
             exit(0)
 
-    paths = c4.goto_column(C, i)  # (up, over, down)
+    paths = c4.goto_column(C, i, grasp_axis=board_axis)  # (up, over, down)
     if paths is None:
         print("  no collision-free path, skipped")
         continue
