@@ -10,7 +10,7 @@ import robotic as ry
 import config as cfg
 import game
 from ui import board_view
-from robot import scene
+from robot import scene, sim
 from vision.camera import start_cameras
 
 
@@ -20,7 +20,7 @@ class MovedMarkers(game.Game):
 
     def ask(self, text):
         answered = super().ask(text)
-        scene.set_poses(self.C, self.moved, self.bot)
+        sim.set_poses(self.C, self.moved, self.bot)
         self.moved = {}
         return answered
 
@@ -29,9 +29,9 @@ def move_markers(C, args):
     """Simulation: the board / holder markers moved by --sim-board / --sim-holder (before BotOp copies C)."""
     moved = {}
     if args.sim_board:
-        moved.update(scene.move_markers(C, cfg.BOARD_ARUCO, args.sim_board))
+        moved.update(sim.move_markers(C, cfg.BOARD_ARUCO, args.sim_board))
     if args.sim_holder:
-        moved.update(scene.move_markers(C, cfg.HOLDER_ARUCO[cfg.ROBOT_COLOR], args.sim_holder))
+        moved.update(sim.move_markers(C, cfg.HOLDER_ARUCO[cfg.ROBOT_COLOR], args.sim_holder))
     return moved
 
 
@@ -51,7 +51,7 @@ def main():
     C = scene.load_scene(real=args.real)
     moved = {} if args.real else move_markers(C, args)
     bot = ry.BotOp(C, useRealRobot=args.real)  # the simulation copies C
-    scene.set_poses(C, moved)  # the model keeps them in place: vision has to find what moved
+    sim.set_poses(C, moved)  # the model keeps them in place: vision has to find what moved
     if args.real:
         start_cameras(bot, C)
     view = board_view.BoardView()

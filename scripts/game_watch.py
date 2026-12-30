@@ -12,7 +12,7 @@ from solver import solver
 from ui import board_view
 from ui.render import column_height
 from robot import connect4_helper as c4
-from robot import scene
+from robot import scene, sim
 from vision import board_reader
 from vision.camera import start_cameras
 
@@ -44,8 +44,8 @@ class TypedDiscs(game.Game):
         cols = [solver.sample_move(self.p, 1, self.rng)] if self.auto else typed_columns(self.p)
         heights = [column_height(self.p, c) for c in range(cfg.COLS)]
         for col in cols:
-            name = scene.spare_disc(self.C, NAMES[color])
-            scene.drop_in(self.bot, self.C, name, col, heights[col])
+            name = sim.spare_disc(self.C, NAMES[color])
+            sim.drop_in(self.bot, self.C, name, col, heights[col])
             self.C.getFrame(name).setContact(0)  # its physics pose may rest in the board: no part in the planning
             heights[col] += 1
 
@@ -55,7 +55,7 @@ class TypedDiscs(game.Game):
 
     def correct(self, board):
         board = super().correct(board)
-        for name in scene.take_out(self.bot, self.C, board) if board is not None else []:
+        for name in sim.take_out(self.bot, self.C, board) if board is not None else []:
             self.log(f"simulation: {name} taken out of the board", "gray")
         return board
 
@@ -68,7 +68,7 @@ def main():
 
     C = scene.load_scene(real=args.real)
     if not args.real:
-        scene.add_human_discs(C)
+        sim.add_human_discs(C)
     bot = ry.BotOp(C, useRealRobot=args.real)
     if args.real:
         start_cameras(bot, C)

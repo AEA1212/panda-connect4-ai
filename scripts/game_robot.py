@@ -11,7 +11,7 @@ import config as cfg
 import game
 from solver.board import EMPTY
 from ui import board_view
-from robot import scene
+from robot import scene, sim
 from vision import board_reader, localization
 from vision.camera import start_cameras
 
@@ -27,7 +27,7 @@ class SimRobot(game.Game):
             T = Th @ rel
             if name not in self.used and np.linalg.norm(self.C.getFrame(name).getPosition() - T[:3, 3]) > 5e-4:
                 localization.set_transform(self.C, name, T)
-                scene.teleport(self.bot, self.C, name, self.C.getFrame(name).getPose())
+                sim.teleport(self.bot, self.C, name, self.C.getFrame(name).getPose())
         disc = super().grasp()
         if disc is None:
             print("overlaps in the model:", [(a, b, round(d * 1000, 2)) for a, b, d in self.C.getCollisions(0.0) if d < 0])
@@ -37,7 +37,7 @@ class SimRobot(game.Game):
         dropped = super().drop(disc, col)
         if dropped and self.lose > 0:
             self.lose -= 1
-            scene.fall_behind(self.bot, self.C, disc, col)
+            sim.fall_behind(self.bot, self.C, disc, col)
             self.log("simulation: the disc falls behind the board", "gray")
         return dropped
 
