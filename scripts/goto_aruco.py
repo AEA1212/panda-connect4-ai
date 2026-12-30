@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 import robotic as ry
 
-from robot import board_params as bp
+import config as cfg
 from robot import connect4_helper as c4
 from robot.scene import load_scene
 from vision import localization as lz
@@ -19,16 +19,16 @@ parser = argparse.ArgumentParser(description="Move the gripper above the ArUco m
 parser.add_argument("--id", type=int, default=26, help="ArUco marker id")
 parser.add_argument("--camera", default=WRIST_CAMERA, help=f"camera frame (default: {WRIST_CAMERA}, the wrist camera)")
 parser.add_argument("--real", action="store_true", help="use the real robot / cameras instead of the simulation")
-parser.add_argument("--dict", default=bp.ARUCO_DICT, help=f"ArUco dictionary (default: {bp.ARUCO_DICT})")
+parser.add_argument("--dict", default=cfg.ARUCO_DICT, help=f"ArUco dictionary (default: {cfg.ARUCO_DICT})")
 parser.add_argument("--offset", type=float, default=0.02, help="gripper height above the marker [m] (default: 0.02)")
-parser.add_argument("--size", type=float, default=bp.ARUCO_SIZE, help=f"marker side [m] (default: {bp.ARUCO_SIZE})")
+parser.add_argument("--size", type=float, default=cfg.ARUCO_SIZE, help=f"marker side [m] (default: {cfg.ARUCO_SIZE})")
 parser.add_argument("--hover", type=float, default=0.15,
                     help="wrist camera: gripper height of the close look [m] (default: 0.15)")
 parser.add_argument("--frames", type=int, default=10, help="images to average the marker position over")
 parser.add_argument("--timeout", type=float, default=10.0, help="seconds to look for the marker")
 args = parser.parse_args()
 # fixed correction of the real wrist camera measurements (world, m), e.g. from its calibration error
-correction = np.array([*bp.WRIST_OFFSET, 0.0]) if args.camera == WRIST_CAMERA and args.real else np.zeros(3)
+correction = np.array([*cfg.WRIST_OFFSET, 0.0]) if args.camera == WRIST_CAMERA and args.real else np.zeros(3)
 
 C = load_scene(real=args.real)
 q_home = C.getJointState()

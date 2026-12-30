@@ -6,11 +6,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import robotic as ry
 
+import config as cfg
 import game
 from solver import connect4_solver as solver
 from ui import show
 from ui.render import column_height
-from robot import board_params as bp
 from robot import connect4_helper as c4
 from robot import scene
 from vision import encoding
@@ -23,9 +23,9 @@ def typed_columns(p):
     """Columns typed in the terminal (0..6; several: discs at once), if they fit in the board."""
     while True:
         cols = input("column (0-6; several: discs at once): ").replace(",", " ").split()
-        if cols and all(c.isdigit() and int(c) < bp.COLS for c in cols):
+        if cols and all(c.isdigit() and int(c) < cfg.COLS for c in cols):
             cols = [int(c) for c in cols]
-            if all(column_height(p, c) + cols.count(c) <= bp.ROWS for c in cols):
+            if all(column_height(p, c) + cols.count(c) <= cfg.ROWS for c in cols):
                 return cols
 
 
@@ -42,7 +42,7 @@ class TypedDiscs(game.Game):
 
     def put_discs(self, color):
         cols = [solver.sample_move(self.p, 1, self.rng)] if self.auto else typed_columns(self.p)
-        heights = [column_height(self.p, c) for c in range(bp.COLS)]
+        heights = [column_height(self.p, c) for c in range(cfg.COLS)]
         for col in cols:
             name = scene.spare_disc(self.C, NAMES[color])
             scene.drop_in(self.bot, self.C, name, col, heights[col])

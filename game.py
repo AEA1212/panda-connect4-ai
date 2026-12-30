@@ -9,10 +9,10 @@ import cv2
 import numpy as np
 import robotic as ry
 
+import config as cfg
 from solver import connect4_solver as solver
 from solver.connect4_bitboard import Position
 from ui import show
-from robot import board_params as bp
 from robot import connect4_helper as c4
 from robot.scene import load_scene
 from vision import encoding, localization
@@ -35,7 +35,7 @@ class Game:
         self.bot, self.C, self.view, self.real = bot, C, view, real
         self.robot_first, self.difficulty = robot_first, difficulty
         self.rng = random.Random()
-        self.disc_rel = localization.disc_offsets(C, bp.ROBOT_COLOR)  # nominal: before localizing
+        self.disc_rel = localization.disc_offsets(C, cfg.ROBOT_COLOR)  # nominal: before localizing
         self.slots, self.used = [], set()  # holder slots with a disc, holder discs taken
         self.p = Position()
         self.expected = show.board_of(self.p, robot_first)
@@ -60,23 +60,23 @@ class Game:
         if which == "board":
             return localization.localize_board(self.C, seen) is not None
         else:
-            return localization.localize_holder(self.C, bp.ROBOT_COLOR, seen, self.holder_discs()) is not None
+            return localization.localize_holder(self.C, cfg.ROBOT_COLOR, seen, self.holder_discs()) is not None
 
     def localize(self, which):
         """Poses of which ("holder", "board") from the wrist camera: a look from where it is, then from above each
         (no path there: not seen); the ones not localized. Above the holder its discs are read."""
-        ids = {"board": list(bp.BOARD_BASE_IDS), "holder": list(bp.HOLDER_ARUCO[bp.ROBOT_COLOR])}
+        ids = {"board": list(cfg.BOARD_BASE_IDS), "holder": list(cfg.HOLDER_ARUCO[cfg.ROBOT_COLOR])}
         collect = lambda ids: localization.collect(self.bot, self.C, ids, self.real)
         seen = collect(sum((ids[w] for w in which), []))
         ok = {w: self.fit(w, seen) for w in which}
         for w in which:
             ok[w] = localization.look_above(self.bot, self.C, ids[w]) and (self.fit(w, collect(ids[w])) or ok[w])
             if w == "holder" and ok[w]:
-                self.slots = encoding.read_holder(self.bot, self.C, self.real, bp.ROBOT_COLOR)
+                self.slots = encoding.read_holder(self.bot, self.C, self.real, cfg.ROBOT_COLOR)
                 for k in self.slots:  # refilled slots: their discs back in the planning
-                    self.used.discard(f"disc_{bp.ROBOT_COLOR}_{k}")
-                    self.C.getFrame(f"disc_{bp.ROBOT_COLOR}_{k}").setContact(1)
-                localization.snap_discs(self.C, bp.ROBOT_COLOR, self.holder_discs())
+                    self.used.discard(f"disc_{cfg.ROBOT_COLOR}_{k}")
+                    self.C.getFrame(f"disc_{cfg.ROBOT_COLOR}_{k}").setContact(1)
+                localization.snap_discs(self.C, cfg.ROBOT_COLOR, self.holder_discs())
         cv2.destroyAllWindows()
         return [w for w in which if not ok[w]]
 
@@ -89,7 +89,7 @@ class Game:
             missing = self.localize(which)
             self.bot.home(self.C)
             slots = self.slots if "holder" in which else ()
-            far = None if missing else c4.out_of_reach(self.C, bp.ROBOT_COLOR, slots, "board" in which)
+            far = None if missing else c4.out_of_reach(self.C, cfg.ROBOT_COLOR, slots, "board" in which)
             if missing:
                 problem = f"{' and '.join(missing)} not seen by the wrist camera (or too far): move it closer"
             elif "holder" in which and not self.slots:
@@ -120,7 +120,7 @@ class Game:
             read = encoding.read_board(self.bot, self.C, self.real)
             if read is None:
                 unseen += 1
-                if unseen >= bp.UNSEEN:
+                if unseen >= cfg.UNSEEN:
                     if not self.ask("the side cameras do not see the board: clear their view"):
                         break
                     unseen, t0 = 0, time.time()
@@ -135,10 +135,10 @@ class Game:
                 outcome = ("move", col) if col is not None else ("other",) + tuple(seen.ravel().tolist())
             count = count + 1 if outcome == last else 1
             last = outcome
-            if outcome[0] == "move" and count >= bp.STABLE:
+            if outcome[0] == "move" and count >= cfg.STABLE:
                 return outcome
-            if outcome[0] == "other" and count >= bp.STABLE_OTHER:
-                return "other", np.array(outcome[1:]).reshape(bp.ROWS, bp.COLS)
+            if outcome[0] == "other" and count >= cfg.STABLE_OTHER:
+                return "other", np.array(outcome[1:]).reshape(cfg.ROWS, cfg.COLS)
             if outcome[0] == "none" and timeout is not None and time.time() - t0 > timeout:
                 return "none", None
         return "closed", None
@@ -147,11 +147,11 @@ class Game:
     def grasp(self):
         """Grasp the first holder disc with a path; its frame name, None if there is none."""
         c4.open_gripper(self.bot, self.C)
-        axis = bp.holder_axis(self.C, bp.ROBOT_COLOR)
+        axis = cfg.holder_axis(self.C, cfg.ROBOT_COLOR)
         for k in list(self.slots):
-            paths = c4.grasp_disc(self.C, bp.holder_slot(self.C, bp.ROBOT_COLOR, k), axis=axis)
+            paths = c4.grasp_disc(self.C, cfg.holder_slot(self.C, cfg.ROBOT_COLOR, k), axis=axis)
             if paths is not None:
-                disc = f"disc_{bp.ROBOT_COLOR}_{k}"
+                disc = f"disc_{cfg.ROBOT_COLOR}_{k}"
                 self.slots.remove(k)
                 self.used.add(disc)
                 c4.execute_all(self.bot, self.C, paths)
@@ -161,7 +161,7 @@ class Game:
 
     def drop(self, disc, col):
         """The held disc into column col, then home; False (still holding it) if there is no path."""
-        paths = c4.goto_column(self.C, col, disc, grasp_axis=bp.holder_axis(self.C, bp.ROBOT_COLOR))
+        paths = c4.goto_column(self.C, col, disc, grasp_axis=cfg.holder_axis(self.C, cfg.ROBOT_COLOR))
         if paths is None:
             return False
         c4.execute_all(self.bot, self.C, paths)
@@ -192,10 +192,10 @@ class Game:
         col = solver.sample_move(self.p, self.difficulty, self.rng)
         self.view.sampled(col, scores)
         print(f"solver: column {col}")
-        for _ in range(bp.ROBOT_TRIES):
+        for _ in range(cfg.ROBOT_TRIES):
             if not self.robot_move(col):
                 return "closed", None
-            outcome = self.watch(encoding.BLACK, bp.ROBOT_TIMEOUT)
+            outcome = self.watch(encoding.BLACK, cfg.ROBOT_TIMEOUT)
             if outcome[0] != "none":
                 return outcome
             self.log(f"the robot's disc is not seen in the board: column {col} again", "orange")
@@ -231,7 +231,7 @@ class Game:
         self.expected = show.board_of(self.p, self.robot_first)
         if winner:
             return f"the {winner} wins"
-        return "draw" if self.p.num_moves == bp.ROWS * bp.COLS else None
+        return "draw" if self.p.num_moves == cfg.ROWS * cfg.COLS else None
 
     def play(self):
         """The game until the end; the result."""

@@ -3,7 +3,7 @@ import time
 import numpy as np
 import robotic as ry
 
-from robot import board_params as bp
+import config as cfg
 from robot.manip_helper import My_KOMO_Helper
 
 GRIPPER = "gripper"
@@ -69,12 +69,12 @@ def motion(C, q_target, vertical=(0.0, 1.0), line_xy=None, info="motion", axis=(
 
 
 def grasp_disc(C, disc_pos, info="grasp", axis=(0, 1, 0)):
-    """Plan the grasp of a disc standing at disc_pos (disc center, world), e.g. bp.holder_slot(C, "black", k).
+    """Plan the grasp of a disc standing at disc_pos (disc center, world), e.g. cfg.holder_slot(C, "black", k).
 
     Returns (to_above, down): to APPROACH above the grasp pose (vertical at the end), then
     straight down until the pads hold the top of the disc; None if not feasible.
     Plans with the finger opening C has now: open the gripper first (open_gripper syncs C).
-    axis: world direction the fingers close along = the disc's axis, e.g. bp.holder_axis(C, "black")
+    axis: world direction the fingers close along = the disc's axis, e.g. cfg.holder_axis(C, "black")
     """
     q0 = C.getJointState()
     p_grasp = np.asarray(disc_pos, float) + [0, 0, GRASP_Z]
@@ -105,15 +105,15 @@ def goto_column(C, col, disc=None, info="column", grasp_axis=(0, 1, 0)):
     """
     q0 = C.getJointState()
     frame, off = (disc, 0.0) if disc is not None else (GRIPPER, GRASP_Z)
-    board_top = bp.BOARD_TOP - bp.GRID_TOP  # towers above the grid top
-    above = bp.column_top(C, col, board_top + SAFE_HEIGHT + bp.DISC_D / 2) + [0, 0, off]  # disc centre above the column
-    drop = bp.column_top(C, col, bp.DISC_D / 2 - INSERT_DEPTH) + [0, 0, off]  # disc centre at the release
+    board_top = cfg.BOARD_TOP - cfg.GRID_TOP  # towers above the grid top
+    above = cfg.column_top(C, col, board_top + SAFE_HEIGHT + cfg.DISC_D / 2) + [0, 0, off]  # disc centre above the column
+    drop = cfg.column_top(C, col, cfg.DISC_D / 2 - INSERT_DEPTH) + [0, 0, off]  # disc centre at the release
     p_now = C.getFrame(frame).getPosition()
     paths = []
     # holding a disc the gripper is already vertical (it must stay so: the disc is in the holder);
     # without one (e.g. from home) it turns vertical gradually instead of in the first step
     up_vertical = (0.0, 1.0) if disc is not None else (0.7, 1.0)
-    board_axis = C.getFrame(bp.BOARD_FRAME).getRotationMatrix()[:, 1]  # across the slot (world y if not turned)
+    board_axis = C.getFrame(cfg.BOARD_FRAME).getRotationMatrix()[:, 1]  # across the slot (world y if not turned)
     turn = not np.allclose(np.abs(grasp_axis), np.abs(board_axis))  # holder not along the board
     for name, target, line, vertical, axis_ik, axis_path in (
             ("up", [p_now[0], p_now[1], above[2]], True, up_vertical, grasp_axis, grasp_axis),
@@ -135,14 +135,14 @@ def out_of_reach(C, color, slots=(), board=True):
     """The first board column (if board) or holder slot k of slots with no vertical IK at its grasp / release pose,
     e.g. "board column 6"; None if all are in reach."""
     if board:
-        axis = C.getFrame(bp.BOARD_FRAME).getRotationMatrix()[:, 1]
-        for col in range(bp.COLS):
-            drop = bp.column_top(C, col, bp.DISC_D / 2 - INSERT_DEPTH) + [0, 0, GRASP_Z]
+        axis = C.getFrame(cfg.BOARD_FRAME).getRotationMatrix()[:, 1]
+        for col in range(cfg.COLS):
+            drop = cfg.column_top(C, col, cfg.DISC_D / 2 - INSERT_DEPTH) + [0, 0, GRASP_Z]
             if ik_vertical(C, drop, info="reach", axis=axis) is None:
                 return f"board column {col}"
     for k in slots:
-        above = bp.holder_slot(C, color, k) + [0, 0, GRASP_Z + APPROACH]
-        if ik_vertical(C, above, info="reach", axis=bp.holder_axis(C, color)) is None:
+        above = cfg.holder_slot(C, color, k) + [0, 0, GRASP_Z + APPROACH]
+        if ik_vertical(C, above, info="reach", axis=cfg.holder_axis(C, color)) is None:
             return f"holder slot {k}"
     return None
 
@@ -195,9 +195,9 @@ def start(bot, C):
 def close_gripper(bot, C, disc=None, force=10.0):
     """Close on the disc and attach it to the gripper in the planning model."""
     if disc is None:
-        bot.gripperMove(ry._left, width=bp.DISC_T)
+        bot.gripperMove(ry._left, width=cfg.DISC_T)
     else:
-        bot.gripperCloseGrasp(ry._left, disc, force=force, width=bp.DISC_T)
+        bot.gripperCloseGrasp(ry._left, disc, force=force, width=cfg.DISC_T)
     while not bot.gripperDone(ry._left):
         bot.sync(C, POLL)
     bot.sync(C)

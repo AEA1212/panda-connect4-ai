@@ -1,8 +1,8 @@
 import numpy as np
 import robotic as ry
 
+import config as cfg
 from robot import ROOT
-from robot import board_params as bp
 from robot import connect4_helper as c4
 
 SCENE = {"sim": ROOT / "calibration/scenes/single_right/scene_calib.yml",
@@ -21,9 +21,9 @@ def load_scene(real=False) -> ry.Config:
     if not real:  # the model's gripper starts fully open (80 mm): start at the standard opening instead
         C.getFrame(c4.FINGER).setJointState([c4.OPEN_WIDTH / 2])
     if real:  # the real table top is higher than calibrated
-        for name in [bp.BOARD_FRAME, *bp.HOLDER_FRAMES.values()] + [n for n in frame_names if n.startswith("disc_")]:
+        for name in [cfg.BOARD_FRAME, *cfg.HOLDER_FRAMES.values()] + [n for n in frame_names if n.startswith("disc_")]:
             f = C.getFrame(name)
-            f.setPosition(f.getPosition() + [0, 0, bp.TABLE_Z])
+            f.setPosition(f.getPosition() + [0, 0, cfg.TABLE_Z])
     return C
 
 
@@ -33,31 +33,31 @@ def human_disc(C, i):
     if name in C.getFrameNames():
         return C.getFrame(name)
     f = C.addFrame(name)
-    f.setShape(ry.ST.cylinder, [bp.DISC_T, bp.DISC_D / 2]).setColor(ORANGE_RGB).setContact(1).setMass(bp.DISC_MASS)
+    f.setShape(ry.ST.cylinder, [cfg.DISC_T, cfg.DISC_D / 2]).setColor(ORANGE_RGB).setContact(1).setMass(cfg.DISC_MASS)
     return f
 
 
-def add_human_discs(C, n=bp.N_DISCS):
+def add_human_discs(C, n=cfg.N_DISCS):
     """Simulation: n human discs lying on the table behind the board (before BotOp: the simulation copies C)."""
-    table_top = C.getFrame(bp.GRID_FRAME).getPosition()[2] - bp.GRID_ABOVE_TABLE
+    table_top = C.getFrame(cfg.GRID_FRAME).getPosition()[2] - cfg.GRID_ABOVE_TABLE
     for i in range(n):
-        human_disc(C, i).setPosition([0.05 + 0.04 * (i % 11), 0.45 + 0.05 * (i // 11), table_top + bp.DISC_T / 2])
+        human_disc(C, i).setPosition([0.05 + 0.04 * (i % 11), 0.45 + 0.05 * (i // 11), table_top + cfg.DISC_T / 2])
 
 
 def put_in_board(C, f, col, row):
     """Pose the disc frame f in the board cell (col, row), its axis across the slot (grid y); returns the pose."""
-    R = C.getFrame(bp.GRID_FRAME).getRotationMatrix() @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])
-    f.setPosition(bp.cell_center(C, col, row))
+    R = C.getFrame(cfg.GRID_FRAME).getRotationMatrix() @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])
+    f.setPosition(cfg.cell_center(C, col, row))
     f.setRotationMatrix(R)
     return f.getPose()
 
 
 def disc_cell(C, name):
     """Board cell (col, row) of the disc frame name, None if it is not in the board."""
-    T = C.getFrame(bp.GRID_FRAME).getTransform()
+    T = C.getFrame(cfg.GRID_FRAME).getTransform()
     x = np.linalg.inv(T[:3, :3]) @ (C.getFrame(name).getPosition() - T[:3, 3])
-    col, row = round((x[0] - bp.COL_X0) / bp.COL_PITCH), round((x[2] - bp.ROW_Z0) / bp.ROW_PITCH)
-    in_slot = abs(x[1] - bp.COL_Y0) < bp.SLOT_W / 2 and 0 <= col < bp.COLS and 0 <= row < bp.ROWS
+    col, row = round((x[0] - cfg.COL_X0) / cfg.COL_PITCH), round((x[2] - cfg.ROW_Z0) / cfg.ROW_PITCH)
+    in_slot = abs(x[1] - cfg.COL_Y0) < cfg.SLOT_W / 2 and 0 <= col < cfg.COLS and 0 <= row < cfg.ROWS
     return (col, row) if in_slot else None
 
 
@@ -84,22 +84,22 @@ def drop_in(bot, C, name, col, row):
 
 def fall_behind(bot, C, name, col):
     """Simulation: the disc frame name onto the table behind column col, as a disc missing the slot."""
-    T = C.getFrame(bp.GRID_FRAME).getTransform()
-    p = T[:3, :3] @ [bp.column_x(col), bp.COL_Y0 + 0.06, bp.DISC_T / 2 - bp.GRID_ABOVE_TABLE] + T[:3, 3]
+    T = C.getFrame(cfg.GRID_FRAME).getTransform()
+    p = T[:3, :3] @ [cfg.column_x(col), cfg.COL_Y0 + 0.06, cfg.DISC_T / 2 - cfg.GRID_ABOVE_TABLE] + T[:3, 3]
     return teleport(bot, C, name, list(p) + [1, 0, 0, 0])
 
 
 def take_out(bot, C, board):
     """Simulation: the discs whose cell board (ROWS x COLS: 0 empty, 1 black, 2 orange) has empty or of the other
     color, onto the table, as the human does; their names."""
-    table = C.getFrame(bp.GRID_FRAME).getPosition()[2] - bp.GRID_ABOVE_TABLE
+    table = C.getFrame(cfg.GRID_FRAME).getPosition()[2] - cfg.GRID_ABOVE_TABLE
     out = []
     for name in C.getFrameNames():
         cell = disc_cell(C, name) if name.startswith("disc_") else None
         orange = name.startswith("disc_orange")
         if cell is not None and board[cell[1], cell[0]] != (2 if orange else 1):
             k = int(name.rsplit("_", 1)[1])
-            teleport(bot, C, name, [0.50 if orange else 0.44, -0.5 + 0.04 * k, table + bp.DISC_T / 2, 1, 0, 0, 0])
+            teleport(bot, C, name, [0.50 if orange else 0.44, -0.5 + 0.04 * k, table + cfg.DISC_T / 2, 1, 0, 0, 0])
             out.append(name)
     return out
 

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from robot import board_params as bp
+import config as cfg
 from vision.camera import SIDE_CAMERAS, Camera, get_image
 from vision.localization import detect_markers, marker_center, marker_frames
 
@@ -16,7 +16,7 @@ MAX_OFFSET = 40  # [px] a detection further from its model projection is a wrong
 # markers seen small and skewed: accept more bit errors (and search upscaled images)
 _params = cv2.aruco.DetectorParameters()
 _params.errorCorrectionRate = 1.0
-DETECTOR = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, bp.ARUCO_DICT)), _params)
+DETECTOR = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, cfg.ARUCO_DICT)), _params)
 
 
 @dataclass
@@ -88,17 +88,17 @@ def crop_board(C, view):
 
     From the back it is mirrored (column 0 on the right): see flip_back. Crop None with < 2 face markers.
     """
-    T = C.getFrame(bp.GRID_FRAME).getTransform()
+    T = C.getFrame(cfg.GRID_FRAME).getTransform()
     R, p = T[:3, :3], T[:3, 3]
     side = "front" if (view.cam.position - p) @ R[:, 1] < 0 else "back"
     s = 1 if side == "front" else -1  # from the back the grid x points left
-    w = round((bp.COLS * bp.COL_PITCH + 2 * MARGIN) * PX_PER_M)
-    h = round((bp.GRID_H + 2 * MARGIN) * PX_PER_M)
-    x0, z1 = bp.column_x(0) - bp.COL_PITCH / 2 - MARGIN, bp.GRID_TOP + MARGIN  # top left (grid frame)
+    w = round((cfg.COLS * cfg.COL_PITCH + 2 * MARGIN) * PX_PER_M)
+    h = round((cfg.GRID_H + 2 * MARGIN) * PX_PER_M)
+    x0, z1 = cfg.column_x(0) - cfg.COL_PITCH / 2 - MARGIN, cfg.GRID_TOP + MARGIN  # top left (grid frame)
     if side == "back":
         x0 += (w - 1) / PX_PER_M  # top right
-    corner = p + R @ [x0, bp.COL_Y0 - s * bp.DISC_T / 2, z1]
-    ids = bp.BOARD_FRONT_IDS if side == "front" else bp.BOARD_BACK_IDS
+    corner = p + R @ [x0, cfg.COL_Y0 - s * cfg.DISC_T / 2, z1]
+    ids = cfg.BOARD_FRONT_IDS if side == "front" else cfg.BOARD_BACK_IDS
     return warp(C, view, ids, corner, s * R[:, 0] / PX_PER_M, -R[:, 2] / PX_PER_M, (w, h)), side
 
 
@@ -112,13 +112,13 @@ def crop_holder(C, view, color):
 
     None with < 2 holder markers.
     """
-    T = C.getFrame(bp.HOLDER_FRAMES[color]).getTransform()
+    T = C.getFrame(cfg.HOLDER_FRAMES[color]).getTransform()
     R, p = T[:3, :3], T[:3, 3]
-    w = round((bp.DISCS_PER_ROW * bp.DISC_PITCH + 2 * MARGIN) * PX_PER_M)
-    h = round((bp.DISC_ROW_PITCH + bp.DISC_D + 2 * MARGIN) * PX_PER_M)
-    x0, y1 = bp.DISC_X0 - bp.DISC_PITCH / 2 - MARGIN, bp.DISC_Y0 + bp.DISC_D / 2 + MARGIN  # top left (holder frame)
-    corner = p + R @ [x0, y1, bp.DISC_REST_Z + bp.DISC_D / 2]
-    return warp(C, view, bp.HOLDER_ARUCO[color], corner, R[:, 0] / PX_PER_M, -R[:, 1] / PX_PER_M, (w, h))
+    w = round((cfg.DISCS_PER_ROW * cfg.DISC_PITCH + 2 * MARGIN) * PX_PER_M)
+    h = round((cfg.DISC_ROW_PITCH + cfg.DISC_D + 2 * MARGIN) * PX_PER_M)
+    x0, y1 = cfg.DISC_X0 - cfg.DISC_PITCH / 2 - MARGIN, cfg.DISC_Y0 + cfg.DISC_D / 2 + MARGIN  # top left (holder frame)
+    corner = p + R @ [x0, y1, cfg.DISC_REST_Z + cfg.DISC_D / 2]
+    return warp(C, view, cfg.HOLDER_ARUCO[color], corner, R[:, 0] / PX_PER_M, -R[:, 1] / PX_PER_M, (w, h))
 
 
 def patches(crop, centres, mask):
@@ -137,13 +137,13 @@ def mask_board(crop):
 
     Returns cells (ROWS x COLS x PATCH x PATCH x 4, row 0 = bottom) and visible (ROWS x COLS bool).
     """
-    x0, z1 = bp.column_x(0) - bp.COL_PITCH / 2 - MARGIN, bp.GRID_TOP + MARGIN  # top left (grid frame)
-    centres = [((bp.column_x(col) - x0) * PX_PER_M, (z1 - bp.row_z(row)) * PX_PER_M)
-               for row in range(bp.ROWS) for col in range(bp.COLS)]
+    x0, z1 = cfg.column_x(0) - cfg.COL_PITCH / 2 - MARGIN, cfg.GRID_TOP + MARGIN  # top left (grid frame)
+    centres = [((cfg.column_x(col) - x0) * PX_PER_M, (z1 - cfg.row_z(row)) * PX_PER_M)
+               for row in range(cfg.ROWS) for col in range(cfg.COLS)]
     r = np.arange(PATCH) - (PATCH - 1) / 2
-    hole = np.hypot(*np.meshgrid(r, r)) <= MASK * bp.HOLE_D / 2 * PX_PER_M
+    hole = np.hypot(*np.meshgrid(r, r)) <= MASK * cfg.HOLE_D / 2 * PX_PER_M
     cells, visible = patches(crop, centres, hole)
-    return cells.reshape(bp.ROWS, bp.COLS, PATCH, PATCH, 4), visible.reshape(bp.ROWS, bp.COLS)
+    return cells.reshape(cfg.ROWS, cfg.COLS, PATCH, PATCH, 4), visible.reshape(cfg.ROWS, cfg.COLS)
 
 
 def mask_holder(crop):
@@ -151,13 +151,13 @@ def mask_holder(crop):
 
     Returns slots (N_DISCS x PATCH x PATCH x 4, numbered as holder_slot) and visible (N_DISCS bool).
     """
-    x0, y1 = bp.DISC_X0 - bp.DISC_PITCH / 2 - MARGIN, bp.DISC_Y0 + bp.DISC_D / 2 + MARGIN  # top left (holder frame)
+    x0, y1 = cfg.DISC_X0 - cfg.DISC_PITCH / 2 - MARGIN, cfg.DISC_Y0 + cfg.DISC_D / 2 + MARGIN  # top left (holder frame)
     centres = []
-    for k in range(bp.N_DISCS):
-        row, i = divmod(k, bp.DISCS_PER_ROW)
-        centres.append(((bp.DISC_X0 + i * bp.DISC_PITCH - x0) * PX_PER_M,
-                        (y1 - bp.DISC_Y0 + row * bp.DISC_ROW_PITCH) * PX_PER_M))
+    for k in range(cfg.N_DISCS):
+        row, i = divmod(k, cfg.DISCS_PER_ROW)
+        centres.append(((cfg.DISC_X0 + i * cfg.DISC_PITCH - x0) * PX_PER_M,
+                        (y1 - cfg.DISC_Y0 + row * cfg.DISC_ROW_PITCH) * PX_PER_M))
     r = np.arange(PATCH) - (PATCH - 1) / 2
     dx, dy = np.meshgrid(r, r)
-    disc = (abs(dx) <= MASK * bp.DISC_T / 2 * PX_PER_M) & (abs(dy) <= MASK * bp.DISC_D / 2 * PX_PER_M)
+    disc = (abs(dx) <= MASK * cfg.DISC_T / 2 * PX_PER_M) & (abs(dy) <= MASK * cfg.DISC_D / 2 * PX_PER_M)
     return patches(crop, centres, disc)

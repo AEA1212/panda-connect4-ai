@@ -3,13 +3,13 @@ import time
 import cv2
 import numpy as np
 
-from robot import board_params as bp
+import config as cfg
 from robot import connect4_helper as c4
 from vision.camera import WRIST_CAMERA, get_image
 
 SIM_BLACK = 0.75  # the simulation renders the aruco_id quads with a white margin
 
-DETECTOR = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, bp.ARUCO_DICT)),
+DETECTOR = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, cfg.ARUCO_DICT)),
                                    cv2.aruco.DetectorParameters())
 
 
@@ -107,7 +107,7 @@ def detect_world(bot, C, camera, ids, real, show=True):
     out = marker_positions(cam, markers, C, ids)
 
     if real and camera == WRIST_CAMERA:
-        out = {i: p + [*bp.WRIST_OFFSET, 0.0] for i, p in out.items()}
+        out = {i: p + [*cfg.WRIST_OFFSET, 0.0] for i, p in out.items()}
 
     if show:
         show_markers(camera, rgb, markers, [marker_center(markers[i]) for i in out])
@@ -185,26 +185,26 @@ def localize(C, ids, measured, frames):
 
 def localize_board(C, measured):
     """Move the board frame of C to its base markers 0..3 in measured (>= 2), see localize."""
-    return localize(C, bp.BOARD_BASE_IDS, measured, [bp.BOARD_FRAME])
+    return localize(C, cfg.BOARD_BASE_IDS, measured, [cfg.BOARD_FRAME])
 
 
 def holder_frames(C, color):
     """The holder frame and its disc frames (not children of the holder in the model)."""
     discs = [n for n in C.getFrameNames() if n.startswith(f"disc_{color}_")]
-    return [bp.HOLDER_FRAMES[color]] + discs
+    return [cfg.HOLDER_FRAMES[color]] + discs
 
 
 def localize_holder(C, color, measured, discs=None):
     """Move the holder frame of color to the holder markers in measured (>= 2), see localize; the discs
     ({frame: offset}, see disc_offsets) are put in its slots.
     """
-    r = localize(C, list(bp.HOLDER_ARUCO[color]), measured, [bp.HOLDER_FRAMES[color]])
+    r = localize(C, list(cfg.HOLDER_ARUCO[color]), measured, [cfg.HOLDER_FRAMES[color]])
     if r is not None and discs:
         snap_discs(C, color, discs)
     return r
 
 
-def look_above(bot, C, ids, height=bp.LOOK_HEIGHT):
+def look_above(bot, C, ids, height=cfg.LOOK_HEIGHT):
     """Gripper height above the middle of the markers ids, the wrist camera looking down; False if no path."""
     centre = np.mean([marker_frames(C)[i].getPosition() for i in ids], axis=0)
     q = c4.ik_vertical(C, centre + [0, 0, height], info="look", axis=None)
@@ -218,7 +218,7 @@ def look_above(bot, C, ids, height=bp.LOOK_HEIGHT):
 
 def disc_offsets(C, color):
     """{disc frame: pose relative to the holder}, from the nominal model (call right after loading)."""
-    Th = np.linalg.inv(C.getFrame(bp.HOLDER_FRAMES[color]).getTransform())
+    Th = np.linalg.inv(C.getFrame(cfg.HOLDER_FRAMES[color]).getTransform())
     return {n: Th @ C.getFrame(n).getTransform() for n in holder_frames(C, color)[1:]}
 
 
@@ -227,7 +227,7 @@ def snap_discs(C, color, offsets, bot=None):
 
     bot: simulation only, also move the simulated discs there
     """
-    Th = C.getFrame(bp.HOLDER_FRAMES[color]).getTransform()
+    Th = C.getFrame(cfg.HOLDER_FRAMES[color]).getTransform()
     for n, rel in offsets.items():
         T = Th @ rel
         set_transform(C, n, T)

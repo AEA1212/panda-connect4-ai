@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import robotic as ry
 
-from robot import board_params as bp
+import config as cfg
 from robot import connect4_helper as c4
 from robot.scene import load_scene
 
@@ -20,8 +20,8 @@ c4.start(bot, C)
 # close the gripper
 c4.close_gripper(bot, C, None)
 
-board_axis = C.getFrame(bp.BOARD_FRAME).getRotationMatrix()[:, 1]
-for i in range(bp.COLS):
+board_axis = C.getFrame(cfg.BOARD_FRAME).getRotationMatrix()[:, 1]
+for i in range(cfg.COLS):
     while True:
         bot.sync(C, 0.1)
         key = bot.getKeyPressed()

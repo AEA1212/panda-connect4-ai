@@ -8,8 +8,8 @@ import cv2
 import numpy as np
 import robotic as ry
 
+import config as cfg
 from solver.connect4 import Position
-from robot import board_params as bp
 from robot import connect4_helper as c4
 from robot.scene import load_scene, set_board
 from vision import encoding
@@ -19,7 +19,7 @@ from vision.camera import WRIST_CAMERA, start_cameras
 
 parser = argparse.ArgumentParser(description="Crop board (side camera) and holder (wrist camera), show the patches.")
 parser.add_argument("--real", action="store_true", help="use the real robot / cameras instead of the simulation")
-parser.add_argument("--color", default="black", choices=list(bp.HOLDER_ARUCO), help="holder (default: black)")
+parser.add_argument("--color", default="black", choices=list(cfg.HOLDER_ARUCO), help="holder (default: black)")
 parser.add_argument("--state", help="simulation: board to start with.")
 args = parser.parse_args()
 
@@ -28,12 +28,12 @@ if args.state:
     if args.real:
         parser.error("--state only in the simulation")
     rows = args.state.split("/")  # bottom first
-    if len(rows) > bp.ROWS or any(len(r) != bp.COLS or set(r) - set("012") for r in rows):
-        parser.error(f"--state: up to {bp.ROWS} rows of {bp.COLS} digits 0, 1, 2, joined by /")
-    rows += ["0" * bp.COLS] * (bp.ROWS - len(rows))
+    if len(rows) > cfg.ROWS or any(len(r) != cfg.COLS or set(r) - set("012") for r in rows):
+        parser.error(f"--state: up to {cfg.ROWS} rows of {cfg.COLS} digits 0, 1, 2, joined by /")
+    rows += ["0" * cfg.COLS] * (cfg.ROWS - len(rows))
     state = np.array([[int(ch) for ch in row] for row in rows])  # row 0 = bottom
-    if (np.diff((state > 0).astype(int), axis=0) > 0).any() or (state == 1).sum() > bp.N_DISCS:
-        parser.error(f"--state: a disc above an empty cell, or more than {bp.N_DISCS} black discs")
+    if (np.diff((state > 0).astype(int), axis=0) > 0).any() or (state == 1).sum() > cfg.N_DISCS:
+        parser.error(f"--state: a disc above an empty cell, or more than {cfg.N_DISCS} black discs")
 
 C = load_scene(real=args.real)
 q_home = C.getJointState()
@@ -44,8 +44,8 @@ bot = ry.BotOp(C, useRealRobot=args.real)  # the simulation copies C
 if args.real:
     start_cameras(bot, C)
 
-board_ids = bp.BOARD_FRONT_IDS + bp.BOARD_BACK_IDS
-holder_ids = list(bp.HOLDER_ARUCO[args.color])
+board_ids = cfg.BOARD_FRONT_IDS + cfg.BOARD_BACK_IDS
+holder_ids = list(cfg.HOLDER_ARUCO[args.color])
 
 
 def show(window, rgb):
@@ -89,14 +89,14 @@ while True:
             if not visible.all():
                 report.append(f"not visible: {int((~visible).sum())} cells")
             show("board", crop)
-            show("board cells", mosaic(cells[::-1].reshape(-1, *cells.shape[2:]), visible[::-1].ravel(), bp.COLS))
+            show("board cells", mosaic(cells[::-1].reshape(-1, *cells.shape[2:]), visible[::-1].ravel(), cfg.COLS))
     crop = masking.crop_holder(C, holder, args.color)
     if crop is not None:
         slots, visible = masking.mask_holder(crop)
         discs = encoding.encode_holder(slots)
         report.append("holder: " + "".join(("B" if d else ".") if v else "?" for d, v in zip(discs, visible)))
         show("holder", crop)
-        show("holder slots", mosaic(slots, visible, bp.DISCS_PER_ROW))
+        show("holder slots", mosaic(slots, visible, cfg.DISCS_PER_ROW))
 
     if report != last:  # print only changes
         print("\n".join(report) + "\n")

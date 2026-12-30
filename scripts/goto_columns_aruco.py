@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 import robotic as ry
 
-from robot import board_params as bp
+import config as cfg
 from robot import connect4_helper as c4
 from robot.scene import load_scene
 from vision import localization as lz
@@ -22,7 +22,7 @@ args = parser.parse_args()
 C = load_scene(real=args.real)
 q_home = C.getJointState()
 
-board = C.getFrame(bp.BOARD_FRAME)
+board = C.getFrame(cfg.BOARD_FRAME)
 bot = ry.BotOp(C, useRealRobot=args.real)
 
 if args.real:
@@ -35,7 +35,7 @@ c4.settle(bot, C, 2.0)  # let the cameras settle
 
 
 def localize(label):
-    seen = lz.collect(bot, C, bp.BOARD_BASE_IDS, args.real, frames=args.frames)
+    seen = lz.collect(bot, C, cfg.BOARD_BASE_IDS, args.real, frames=args.frames)
     print(f"{label}: markers {sorted(seen)}")
     r = lz.localize_board(C, seen)
     if r is None:
@@ -49,7 +49,7 @@ def localize(label):
 
 ok = localize("first look")
 
-if lz.look_above(bot, C, bp.BOARD_BASE_IDS):  # wrist camera above the base markers, looking down
+if lz.look_above(bot, C, cfg.BOARD_BASE_IDS):  # wrist camera above the base markers, looking down
     ok = localize("second look") or ok
 else:
     print("second look: no collision-free path")
@@ -62,9 +62,9 @@ if not ok:
     del bot
     sys.exit(1)
 
-board_axis = C.getFrame(bp.BOARD_FRAME).getRotationMatrix()[:, 1]  # the fingers stay along it between columns
+board_axis = C.getFrame(cfg.BOARD_FRAME).getRotationMatrix()[:, 1]  # the fingers stay along it between columns
 print("enter / space: next column, q: home")
-for i in range(bp.COLS):
+for i in range(cfg.COLS):
     while True:
         bot.sync(C, 0.1)
         key = bot.getKeyPressed()

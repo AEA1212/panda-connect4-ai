@@ -7,9 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import robotic as ry
 
+import config as cfg
 import game
 from ui import show
-from robot import board_params as bp
 from robot import scene
 from vision import encoding, localization
 from vision.camera import start_cameras
@@ -21,7 +21,7 @@ class SimRobot(game.Game):
     lose = 0
 
     def grasp(self):
-        Th = self.C.getFrame(bp.HOLDER_FRAMES[bp.ROBOT_COLOR]).getTransform()
+        Th = self.C.getFrame(cfg.HOLDER_FRAMES[cfg.ROBOT_COLOR]).getTransform()
         for name, rel in self.disc_rel.items():  # a disc moved by a grasp next to it: back into its slot
             T = Th @ rel
             if name not in self.used and np.linalg.norm(self.C.getFrame(name).getPosition() - T[:3, 3]) > 5e-4:
@@ -43,7 +43,7 @@ class SimRobot(game.Game):
     def prepare(self, which, problem=None):
         ready = super().prepare(which, problem)
         if ready and "holder" in which:
-            localization.snap_discs(self.C, bp.ROBOT_COLOR, self.holder_discs(), bot=self.bot)
+            localization.snap_discs(self.C, cfg.ROBOT_COLOR, self.holder_discs(), bot=self.bot)
         return ready
 
 
@@ -65,11 +65,11 @@ def main():
         if g.setup():
             while view.is_open:
                 text = input("column (0-6): ").strip()
-                if not (text.isdigit() and int(text) < bp.COLS):
+                if not (text.isdigit() and int(text) < cfg.COLS):
                     continue
                 if not g.robot_move(int(text)):
                     break
-                kind, value = g.watch(encoding.BLACK, bp.ROBOT_TIMEOUT)
+                kind, value = g.watch(encoding.BLACK, cfg.ROBOT_TIMEOUT)
                 if kind == "move":
                     g.expected[(g.expected[:, value] != show.EMPTY).sum(), value] = encoding.BLACK
                     print(f"disc seen in column {value}")

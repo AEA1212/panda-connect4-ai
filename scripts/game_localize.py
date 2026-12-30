@@ -7,9 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import robotic as ry
 
+import config as cfg
 import game
 from ui import show
-from robot import board_params as bp
 from robot import scene
 from vision.camera import start_cameras
 
@@ -29,9 +29,9 @@ def move_markers(C, args):
     """Simulation: the board / holder markers moved by --sim-board / --sim-holder (before BotOp copies C)."""
     moved = {}
     if args.sim_board:
-        moved.update(scene.move_markers(C, bp.BOARD_ARUCO, args.sim_board))
+        moved.update(scene.move_markers(C, cfg.BOARD_ARUCO, args.sim_board))
     if args.sim_holder:
-        moved.update(scene.move_markers(C, bp.HOLDER_ARUCO[bp.ROBOT_COLOR], args.sim_holder))
+        moved.update(scene.move_markers(C, cfg.HOLDER_ARUCO[cfg.ROBOT_COLOR], args.sim_holder))
     return moved
 
 
@@ -58,8 +58,8 @@ def main():
     g = (game.Game if args.real else MovedMarkers)(bot, C, view, args.real)
     g.moved = moved
     if g.setup():
-        print(f"board at {np.round(C.getFrame(bp.BOARD_FRAME).getPosition(), 4)}, "
-              f"holder at {np.round(C.getFrame(bp.HOLDER_FRAMES[bp.ROBOT_COLOR]).getPosition(), 4)}, "
+        print(f"board at {np.round(C.getFrame(cfg.BOARD_FRAME).getPosition(), 4)}, "
+              f"holder at {np.round(C.getFrame(cfg.HOLDER_FRAMES[cfg.ROBOT_COLOR]).getPosition(), 4)}, "
               f"discs in slots {g.slots}")
     view.wait()
     del bot

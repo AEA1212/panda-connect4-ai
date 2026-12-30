@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 
-from robot import board_params as bp
+import config as cfg
 from vision import masking
 from vision.camera import WRIST_CAMERA
 
@@ -19,7 +19,7 @@ def classify_color(patch):
         return EMPTY
     median = np.median(patch[..., :3][inside], axis=0).astype(np.uint8)
     hsv = cv2.cvtColor(median.reshape(1, 1, 3), cv2.COLOR_RGB2HSV)
-    for state, ranges in ((BLACK, bp.BLACK_HSV), (ORANGE, bp.ORANGE_HSV)):
+    for state, ranges in ((BLACK, cfg.BLACK_HSV), (ORANGE, cfg.ORANGE_HSV)):
         if any(cv2.inRange(hsv, low, high)[0, 0] for low, high in ranges):
             return state
     return EMPTY
@@ -39,7 +39,7 @@ def read_board(bot, C, real):
     """Board and its visible cells (ROWS x COLS), from the least skewed side camera now; None if no camera sees 2
     board markers."""
     bot.sync(C, 0.1)
-    view = masking.best_view(C, masking.capture(bot, C, real), bp.BOARD_FRONT_IDS + bp.BOARD_BACK_IDS)
+    view = masking.best_view(C, masking.capture(bot, C, real), cfg.BOARD_FRONT_IDS + cfg.BOARD_BACK_IDS)
     if view is None:
         return None
     crop, side = masking.crop_board(C, view)

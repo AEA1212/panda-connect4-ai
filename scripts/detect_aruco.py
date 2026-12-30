@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cv2
 import robotic as ry
 
-from robot import board_params as bp
+import config as cfg
 from robot.scene import load_scene
 from vision import localization
 from vision.camera import WRIST_CAMERA, get_image, start_cameras
@@ -16,7 +16,7 @@ from vision.camera import WRIST_CAMERA, get_image, start_cameras
 parser = argparse.ArgumentParser(description="Detect ArUco markers in a camera image.")
 parser.add_argument("camera", nargs="?", default=WRIST_CAMERA, help=f"camera frame (default: {WRIST_CAMERA}, the wrist camera)")
 parser.add_argument("--real", action="store_true", help="use the real robot / cameras instead of the simulation")
-parser.add_argument("--dict", default=bp.ARUCO_DICT, help=f"ArUco dictionary (default: {bp.ARUCO_DICT})")
+parser.add_argument("--dict", default=cfg.ARUCO_DICT, help=f"ArUco dictionary (default: {cfg.ARUCO_DICT})")
 args = parser.parse_args()
 
 C = load_scene(real=args.real)
