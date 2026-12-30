@@ -150,7 +150,7 @@ class Position:
 
     def sequence_encode(self, seq: str) -> int:
         for i, ch in enumerate(seq):
-            col = ord(ch) - ord("1")
+            col = ord(ch) - ord("1")  # the dataset strings count columns from 1
 
             if col < 0 or col >= WIDTH:
                 raise ValueError(f"Out of range (i = {i}), col {col} is invalid.")
@@ -184,7 +184,7 @@ class Position:
             row_y_str = " ".join(row_y)
             rows.append(row_y_str)
 
-        index_row = " ".join([" "] + [str(x + 1) for x in range(WIDTH)])
+        index_row = " ".join([" "] + [str(x) for x in range(WIDTH)])
         rows.append(index_row)
         board_str = "\n".join(rows)
         return board_str
@@ -201,7 +201,7 @@ class Position:
         plt.xlim(-0.6, WIDTH - 0.4)
         plt.ylim(-0.6, HEIGHT - 0.4)
         plt.gca().set_aspect("equal")
-        plt.xticks(range(WIDTH), [str(x + 1) for x in range(WIDTH)])
+        plt.xticks(range(WIDTH), [str(x) for x in range(WIDTH)])
         plt.yticks(range(HEIGHT), [chr(ord("A") + y) for y in range(HEIGHT)])
         plt.tight_layout()
         plt.show()
